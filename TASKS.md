@@ -26,7 +26,8 @@
 - [ ] Pon: play two or three marches on a phone; note anything confusing or any card that feels useless or too strong
 - [x] Art batch 03 painted (PR #5) and wired: commander portraits on rival Forts, the road and camp (`r_<rival>`); `fort_wagon` on your Fort; camp backdrop is the next battlefield
 - [ ] Optional art: a portrait card face for each commander's briefing/end screen (they still show their signature card there)
-- [ ] Coached first battle (Yuddh's coach layer exists in battle.ts; needs English steps and a fixed First Ford deal). The Field Manual teaches the rules before it; the coach would teach the board
+- [x] Coached first battle: the Ford Drill (29 Nov). Fixed First Ford deal, twelve English coach steps by the sergeant; first march runs Field Manual → Drill → muster; replay from the title (Ford drill)
+- [ ] Pon: play the Ford Drill once on a phone (title → Ford drill); tell Claude any step that is unclear or appears at the wrong moment
 - [ ] Camp: show a before/after card when evolving or fusing (animation), and the deck count change
 - [ ] Rival preview: show the rival's regiment cards as faces, not only text
 - [ ] Daily march: one seed per day for everyone, local best score

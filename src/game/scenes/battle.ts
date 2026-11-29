@@ -541,7 +541,7 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
     if (!online) {
       // a way back: to the campaign map (or the faction picker in a duel, or the title)
       const leave = nav?.map ?? nav?.setup ?? nav?.title ?? exit;
-      const bkb = makeButton('Back', () => { audio.play('click'); leave(); }, { w: 170, ui: L.phone ? 0.85 : 1 });
+      const bkb = makeButton(sc.coached ? 'Skip' : 'Back', () => { audio.play('click'); leave(); }, { w: 170, ui: L.phone ? 0.85 : 1 });
       bkb.position.set(L.phone ? W - 118 : W - 190, goY);
       panel.addChild(bkb);
     }
@@ -1533,10 +1533,11 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
   }
 
   /* ============================================================
-     The coach (tutorial scenarios only): Chanakya explains one thing
-     at a time. "Tap" steps wait for a tap anywhere; the others wait
-     until the player has done what they ask. A pulsing gold frame
-     shows where to look.
+     The coach (the Ford Drill, src/run/drill.ts): the sergeant explains
+     one thing at a time. "Tap" steps wait for a tap anywhere; the
+     others wait until the player has done what they ask (or a few
+     turns have passed, so nobody is stuck). A pulsing gold frame
+     shows where to look. The deal is fixed, so the steps can name cards.
      ============================================================ */
   const coachFlags = { ended: 0, attacks: 0, acted: 0, selected: false };
   let coachStep = 0;
@@ -1548,37 +1549,40 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
   const durgBox = (i: 0 | 1): Box => ({ x: durg[i].x - 130 * L.durgS, y: durg[i].y - 130 * L.durgS, w: 260 * L.durgS, h: 260 * L.durgS });
   const handBox = (): Box => ({ x: L.laneX, y: L.handTop, w: L.laneW, h: L.H - L.handTop });
   const endBox = (): Box => ({ x: L.rightX - 95 * L.endS, y: L.endY - 95 * L.endS, w: 190 * L.endS, h: 190 * L.endS });
-  const meterBox = (i: 0 | 1): Box => ({ x: meters[i].x - 150, y: meters[i].y - 40, w: 300, h: 70 });
   const koshaBox = (): Box => ({ x: L.rightX - 130, y: L.koshaLabelY - 24, w: 260, h: L.myDiyas.y - L.koshaLabelY + 50 });
   interface CoachStep { text: () => string; tap?: boolean; done?: () => boolean; focus: () => Box[] }
   const mineOnField = () => allUnits(st, 0).length;
+  const inHand = (id: string) => hand.some(h => h.cardId === id);
+  const foe = () => sc.enemyName;
   const STEPS: CoachStep[] = [
     { tap: true, focus: () => [durgBox(0), durgBox(1)],
-      text: () => 'Welcome, commander. Your camp is the Fort at the lower left; the enemy border post is at the upper left. Bring its walls down to win.' },
+      text: () => `Right, commander. That is your wagon-fort, lower left. ${foe()}'s Fort is upper left. Bring its health to nothing and the ford is yours.` },
     { tap: true, focus: () => [koshaBox()],
-      text: () => 'Every card costs Supply: the gold coin in its corner. Your treasury is on the right. It refills each turn and grows by one.' },
+      text: () => `Everything costs Supply: the gold coin on a card is its price, and moving or attacking costs 1 more. Your Supply is on the right. It refills every round and grows by one: this round you have ${st.players[0].maxKosha}.` },
     { focus: () => [handBox(), laneBox(L.line.mine)], done: () => mineOnField() > 0,
-      text: () => 'Drag a Padati (foot soldier) from your hand onto YOUR RAJYA, the bottom line.' },
+      text: () => inHand('sword1') ? 'Drag the Swordsman from your hand down onto YOUR SUPPORT LINE, the bottom row.' : 'Drag a soldier you can afford from your hand down onto YOUR SUPPORT LINE, the bottom row.' },
     { focus: () => [handBox()], done: () => coachFlags.selected,
-      text: () => L.phone ? 'Tap a card in your hand: its rules appear on the left, the card on the right. Tap it again to put it back.' : 'Point at (or tap) a card in your hand: its rules appear on the left.' },
+      text: () => L.phone ? 'Tap a card in your hand: its rules open on the left. Tap it again to put it back.' : 'Point at a card in your hand (or tap it): its rules open on the left.' },
     { focus: () => [endBox()], done: () => coachFlags.ended >= 1,
-      text: () => 'New soldiers must rest one turn. Press END TURN.' },
+      text: () => 'Foot soldiers rest the round they arrive. When you have spent what you want, press END TURN.' },
     { focus: () => [laneBox(L.line.front)], done: () => coachFlags.acted > 0 || coachFlags.ended >= 3,
       text: () => st.front.owner === 1
-        ? 'The enemy holds the Front Line, the middle line. Drag your Padati onto one of them to attack.'
-        : 'Drag your Padati up to the YUDHBHUMI, the middle line. Whoever holds it can strike the enemy Fort.' },
-    { focus: () => [endBox()], done: () => coachFlags.ended >= 2,
-      text: () => 'Foot soldiers either advance or attack in a turn, never both. Press END TURN.' },
+        ? `${foe()} holds the FRONT LINE, the middle row. Drag your soldier onto one of hers to attack it.`
+        : 'Drag your soldier up to the FRONT LINE, the middle row. Whoever holds it can strike the other Fort.' },
+    { focus: () => [handBox(), endBox()], done: () => coachFlags.ended >= 2,
+      text: () => 'Foot soldiers either move or attack in a round, never both. Spend what Supply is left on more soldiers if you like, then press END TURN.' },
     { focus: () => [handBox(), laneBox(L.line.front)], done: () => coachFlags.attacks > 0 || coachFlags.ended >= 5,
-      text: () => hand.some(h => h.cardId === 'n_ashvarohi')
-        ? 'Horsemen can CHARGE: deploy the Ashvarohi, then drag it straight onto an enemy, or onto the enemy Fort if you hold the Front Line.'
-        : 'Attack! Drag a ready unit onto an enemy, or onto the enemy Fort if you hold the Front Line.' },
+      text: () => inHand('rider1')
+        ? 'Riders are SWIFT: they need no rest, and may move and strike in one round. Deploy the Light Rider, then drag it straight onto an enemy, or onto her Fort if you hold the Front Line.'
+        : 'Attack! Drag a ready soldier onto an enemy, or onto her Fort if you hold the Front Line.' },
     { tap: true, focus: () => [laneBox(L.line.enemy)],
-      text: () => 'A unit that destroys an enemy and survives is promoted: Veteran, then Champion. A badly wounded unit may break and flee, losing its next turn. A Guard (shield) on the enemy line guards their Fort: break it first.' },
-    { tap: true, focus: () => [meterBox(0)],
-      text: () => 'Under your Fort is the Dharma–Kuta meter. Win fair fights to climb toward Dharma; traps, poison and spies pull you toward Kuta. Both ends bring a reward.' },
+      text: () => 'See the Palisade on her Support Line? A wall with GUARD: while it stands, blows meant for her Fort must break it first. Archers help here. They shoot from your Support Line and take no blow back.' },
+    { tap: true, focus: () => [laneBox(L.line.front)],
+      text: () => 'A soldier that destroys an enemy and survives earns a rank: Veteran, then Champion. A badly wounded one may break and flee to the back row, losing its next round.' },
+    { tap: true, focus: () => [durgBox(0)],
+      text: () => 'On the march, damage to your Fort carries on to the next battle, and the gold you win buys stars, new forms and walls at camp. Today costs nothing.' },
     { tap: true, focus: () => [],
-      text: () => 'Hold any card, or tap an enemy, to read it in full. The rest is yours, commander. Take the border post!' }
+      text: () => `Hold any card, or tap an enemy, to read it in full. The rest is yours. Take the ford from ${foe()}!` }
   ];
 
   function updateCoach(): void {
@@ -1621,10 +1625,10 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
     }
     const bw = ph ? Math.min(980, L.W - 420) : 1000;
     const box = new Container(); box.eventMode = 'none';
-    const name = new Text({ text: 'CHANAKYA', style: { fontFamily: FONT_TITLE, fontSize: ph ? 26 : 22, fontWeight: '700', letterSpacing: 6, fill: INK.gold } });
+    const name = new Text({ text: 'THE SERGEANT', style: { fontFamily: FONT_TITLE, fontSize: ph ? 26 : 22, fontWeight: '700', letterSpacing: 6, fill: INK.gold } });
     const t = new Text({ text: step.text(), style: { fontFamily: FONT_BODY, fontSize: ph ? 34 : 30, fontWeight: '700', fill: 0xf8eedc, wordWrap: true, wordWrapWidth: bw - 150, lineHeight: ph ? 40 : 36 } });
     const more = new Text({ text: step.tap ? 'Tap anywhere to continue ›' : '', style: { fontFamily: FONT_BODY, fontSize: ph ? 24 : 20, fontStyle: 'italic', fill: INK.gold } });
-    const portrait = new Sprite(cardFace('m_chanakya')); portrait.scale.set(ph ? 0.2 : 0.18);
+    const portrait = new Sprite(cardFace(sc.heroCard)); portrait.scale.set(ph ? 0.2 : 0.18);
     name.position.set(130, 14); t.position.set(130, name.y + name.height + 4); more.position.set(130, t.y + t.height + 6);
     const bh = Math.max(portrait.height + 24, more.y + (step.tap ? more.height : 0) + 16);
     portrait.position.set(16, (bh - portrait.height) / 2);
@@ -1944,7 +1948,7 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
     sub.anchor.set(0.5); sub.position.set(W / 2, t.y + (ph ? 62 : 74));
     c.addChild(dim, t, sub);
     const items: [string, () => void, boolean][] = [['Resume', close, true]];
-    if (nav?.map) items.push([sc.run ? 'Back to camp' : 'Campaign map', nav.map, false]);
+    if (nav?.map) items.push([sc.coached ? 'Leave the drill' : sc.run ? 'Back to camp' : 'Campaign map', nav.map, false]);
     items.push(['Title screen', nav ? nav.title : exit, false]);
     const step = (ph ? 84 : 92) * (ph ? 1 : 1);
     const y0 = H * (ph ? 0.4 : 0.42);
@@ -1984,6 +1988,8 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
   const scr = (x: number, y: number) => { const g = s.toGlobal(new Point(x, y)); return { x: g.x, y: g.y }; };
   (window as unknown as { __yuddh: unknown }).__yuddh = {
     state: () => st, flipped: () => flipped, busy: () => busy || dealing(), phone: () => L.phone,
+    /** the coached battle: which step is showing, and whether it waits for a tap */
+    coach: () => ({ step: coachStep, of: STEPS.length, shown: coachShown >= 0, tap: !!STEPS[coachStep]?.tap }),
     /** shows the end screen without playing to it (layout checks) */
     showEnd: (won: boolean) => { if (!overlay) endScreen(won, false); },
     hand: () => hand.map(h => ({ id: h.cardId, ...scr(h.x, h.y) })),

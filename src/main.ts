@@ -27,6 +27,7 @@ import {
   beginBattle, clearRun, discover, finishBattle, loadMeta, loadRun, newRun, quickRun, retry, saveMeta, saveRun, type RunState
 } from './run/run';
 import { runScenario } from './run/battle';
+import { drillScenario } from './run/drill';
 
 /** a quiet "loading" line over the screen while something is fetched */
 async function loading<T>(p: Promise<T>): Promise<T> {
@@ -124,9 +125,18 @@ async function boot(): Promise<void> {
       go();
     }, title, () => manual(muster))));
   };
-  /** the first new march begins with the Field Manual; every later one goes straight to the muster */
+  /** the Ford Drill: a coached battle with a fixed deal; Continue (win or lose) leads to `then`. Offering it once is remembered. */
+  const drill = (then: () => void): void => {
+    audio.unlock();
+    const m = loadMeta(); if (!m.drill) { m.drill = true; saveMeta(m); }
+    const sc = drillScenario(() => then());
+    void loading(Promise.all([artReady, preloadBattle(sc)])).then(() =>
+      stage.show(battleScene(stage, title, sc, undefined, { title, map: then })));
+  };
+  /** the first new march begins with the Field Manual and the Ford Drill; every later one goes straight to the muster */
+  const firstDrill = (): void => { if (loadMeta().drill) muster(); else drill(muster); };
   const march = (): void => {
-    if (loadMeta().tutorial) muster(); else manual(muster, 'Muster my march');
+    if (loadMeta().tutorial) firstDrill(); else manual(firstDrill, loadMeta().drill ? 'Muster my march' : 'To the Ford Drill');
   };
 
   const title = (): void => {
@@ -138,6 +148,7 @@ async function boot(): Promise<void> {
       quick: () => fight(quickRun(), true),
       codex: () => void loading(artReady).then(() => stage.show(codexScreen(stage, title))),
       learn: () => manual(title),
+      drill: () => drill(title),
       record
     }));
   };

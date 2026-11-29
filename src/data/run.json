@@ -504,5 +504,60 @@
    "hybrid": "spear+bow",
    "intro": "A dented copper bell hangs at Orra's belt. Her guard standard tells you what she fields. When she rings it, you will know what she intends."
   }
+ },
+ "drill": {
+  "_about": "The Ford Drill: the coached first battle (src/run/drill.ts). A fixed deal; the coach steps in battle.ts expect a Swordsman in the opening hand, a Swift rider, and a Guard structure on the enemy Support Line.",
+  "rival": "nera",
+  "battlefield": "first_ford",
+  "weather": "sharad",
+  "seed": 20261129,
+  "playerFortHp": 20,
+  "enemyFortHp": 12,
+  "openingHand": [
+   "levy",
+   "sword1",
+   "rider1",
+   "bow1"
+  ],
+  "playerDeck": [
+   "levy",
+   "levy",
+   "levy",
+   "sword1",
+   "sword1",
+   "sword1",
+   "rider1",
+   "rider1",
+   "rider1",
+   "bow1",
+   "bow1",
+   "bow1",
+   "spear1",
+   "spear1",
+   "t_courier",
+   "t_courier",
+   "t_volley",
+   "t_volley",
+   "t_war_horn"
+  ],
+  "enemyDeck": [
+   "levy",
+   "levy",
+   "levy",
+   "levy",
+   "levy",
+   "sword1",
+   "sword1",
+   "sword1",
+   "sword1",
+   "spear1",
+   "spear1",
+   "spear1",
+   "rider1",
+   "rider1"
+  ],
+  "enemySupport": [
+   "f_palisade"
+  ]
  }
 }

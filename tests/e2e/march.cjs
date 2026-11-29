@@ -10,7 +10,7 @@ const TURNS = +(process.env.TURNS || 3);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const p = await b.newPage({ viewport: { width: +W, height: +H } });
-  await p.addInitScript(() => { window.__yuddhLongPressMs = 4000; try { localStorage.setItem('bm.notice.v1', '1'); localStorage.setItem('yuddh.knowcard.v1', '1'); } catch (e) { /* private */ } });
+  await p.addInitScript(() => { window.__yuddhLongPressMs = 4000; try { localStorage.setItem('bm.notice.v1', '1'); localStorage.setItem('yuddh.knowcard.v1', '1'); if (!localStorage.getItem('bm.meta.v1')) localStorage.setItem('bm.meta.v1', JSON.stringify({ tutorial: true, drill: true })); } catch (e) { /* private */ } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const shot = n => p.screenshot({ path: `${out}/${n}.png` });
   const press = async (label) => {

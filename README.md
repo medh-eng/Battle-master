@@ -11,7 +11,8 @@ A roguelike card war in the tradition of KARDS, built on the engine of [YUDDH](h
 | 0 | Yuddh engine and renderer ported (TypeScript, PixiJS 8, GSAP, Vite, Vitest); Unity/ChatGPT prototype retired | Done (27 Nov 2026) |
 | 1 | Full march: muster, 7 stops with forks, camp (recruit, train ★, evolve I–IV, fuse hybrids, fort), rewards, second chance, equal rivals, save and resume, Codex, Quick duel | Done: playable, balance-simulated |
 | 2 | Art batch 03 (12 hybrids, 7 structures, 6 tactics, 9 battlefields, 10 commanders, fort) | Done |
-| 3 | Coached first battle, camp evolve/fuse animations | Next |
+| 3 | Coached first battle (the Ford Drill) | Done (29 Nov 2026) |
+| 3 | Camp evolve/fuse animations | Next |
 | 3 | Daily march (seeded), more tactics and rival archetypes, Veteran AI tuning | |
 | 4 | Android (Capacitor, as in Yuddh), store listing | |
 
@@ -28,6 +29,7 @@ Read `DESIGN.md` (what the game is), `TASKS.md` (what is next), `CLAUDE.md` (wor
 | How a stop becomes a battle (decks, forts, structures, briefing) | `src/run/battle.ts` |
 | The screens between battles (muster, road, camp, reward, defeat, summary, Codex) | `src/game/scenes/march.ts` (HTML over the Pixi backdrop) |
 | The Field Manual (illustrated lessons on cards, gold, upgrades and defence) | `src/game/scenes/tutorial.ts` |
+| The Ford Drill: the coached first battle (fixed deal; numbers in run.json `drill`; coach steps in battle.ts) | `src/run/drill.ts` |
 | The flow between screens | `src/main.ts` (`go()` switches on the run's `phase`) |
 | Battle rules (fort structures, gate thorns, healing tactic) | `src/engine/rules.ts` |
 | The battle screen | `src/game/scenes/battle.ts` (Yuddh's, with `Scenario.run` for the Continue button) |
@@ -38,11 +40,11 @@ Read `DESIGN.md` (what the game is), `TASKS.md` (what is next), `CLAUDE.md` (wor
 ```
 src/data/       cards.json, run.json, rules.json, history.json (intro notice), index.ts
 src/engine/     Yuddh rules engine + Battle Master additions (fort keyword, thorns, healUnits, noDharma, star variants)
-src/run/        run.ts (the march), battle.ts (stop → Scenario)
+src/run/        run.ts (the march), battle.ts (stop → Scenario), drill.ts (the coached Ford Drill)
 src/game/       Pixi renderer: stage, theme, audio, scenes (title, battle, march), cards (painter, views), ui
 src/assets/     card-art.json, battlefields.json, sfx.json (written by npm run assets), manifest.ts (loading, fallbacks)
 scripts/        convert-assets.mjs (masters → WebP/MP3), compose.py (original music)
-tests/          engine.test.ts, run.test.ts, balance.test.ts; e2e/march.cjs (scripted browser playtest)
+tests/          engine.test.ts, run.test.ts, balance.test.ts, drill.test.ts; e2e/march.cjs and e2e/drill.cjs (scripted browser playtests)
 art/            prompt sheets, credits, masters in art/source/; archive-chatgpt-prototype/ (earlier review notes)
 ```
 
@@ -56,6 +58,7 @@ npm run build        # typecheck and build to dist/
 npm run assets       # convert art/source/* into public/assets/*
 python3 scripts/compose.py   # re-render the music (numpy, scipy, ffmpeg), then npm run assets
 npm run preview & node tests/e2e/march.cjs http://localhost:4173/ shots 1280 720   # scripted playtest with screenshots
+node tests/e2e/drill.cjs http://localhost:4173/ shots 1280 720                       # the coached Ford Drill, as a new player meets it
 ```
 
 ## Credits
