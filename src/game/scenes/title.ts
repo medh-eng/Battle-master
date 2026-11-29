@@ -29,7 +29,7 @@ const NOTICE_KEY = 'bm.notice.v1';
 const noticeSeen = (): boolean => { try { return localStorage.getItem(NOTICE_KEY) === '1'; } catch { return true; } };
 const markNotice = (): void => { try { localStorage.setItem(NOTICE_KEY, '1'); } catch { /* private mode */ } };
 
-export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; record: string }
+export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; drill(): void; record: string }
 export function titleScene(stage: Stage, go: TitleGo): Scene {
   const s: Scene = new Container();
   const painting = Texture.from(battlefieldUrl('title'));
@@ -104,7 +104,7 @@ export function titleScene(stage: Stage, go: TitleGo): Scene {
     buttons.removeChildren().forEach(c => c.destroy({ children: true }));
     const list: [string, () => void, boolean][] = [];
     if (go.resume) list.push(['Continue march', go.resume, true]);
-    list.push(['New march', go.march, !go.resume], ['Quick duel', go.quick, false], ['Codex', go.codex, false], ['How to play', go.learn, false]);
+    list.push(['New march', go.march, !go.resume], ['Quick duel', go.quick, false], ['Codex', go.codex, false], ['How to play', go.learn, false], ['Ford drill', go.drill, false]);
     list.forEach(([label, fn, primary], i) => {
       // one choice per visit: a second tap while a battle's paintings load would start a second scene
       const b = makeButton(label, () => { if (chosen) return; chosen = true; fn(); }, { primary, w: ph ? 380 : 400, ui: ph ? 1.1 : 1 });

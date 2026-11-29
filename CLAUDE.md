@@ -6,7 +6,7 @@ Roguelike KARDS-style card game for Pon (owner, non-programmer; directs the work
 - The engine (`src/engine/`) and the march (`src/run/`) have **no DOM code**. Screens live in `src/game/`.
 - **All numbers live in JSON**: cards in `src/data/cards.json`, the campaign in `src/data/run.json`, battle constants in `src/data/rules.json`. Balance changes are JSON edits.
 - After any card or price change run `BM_SIM=1500 npx vitest run tests/balance.test.ts` (Vitest hides console output of passing tests: to see the table, write it to a file as tests/balance.test.ts's `sweep` returns it). Keep the first seat within 45–55% and every commander within roughly 40–62%. Change one card at a time.
-- Before pushing: `npm test`, `npx tsc --noEmit`, `npm run build`, then `npm run preview` (start it with `setsid`) and `node tests/e2e/march.cjs http://localhost:4173/ <out> 1280 720` and again at `844 390` with `PW=/opt/npm-tools/node_modules/playwright CHROME=/usr/bin/google-chrome`; look at the screenshots. The bot counts a drag as failed only if nothing in `info()` changed.
+- Before pushing: `npm test`, `npx tsc --noEmit`, `npm run build`, then `npm run preview` (start it with `setsid`) and `node tests/e2e/march.cjs http://localhost:4173/ <out> 1280 720` (and `tests/e2e/drill.cjs` the same way) and again at `844 390` with `PW=/opt/npm-tools/node_modules/playwright CHROME=/usr/bin/google-chrome`; look at the screenshots. The bot counts a drag as failed only if nothing in `info()` changed.
 - Keep `DESIGN.md`, `TASKS.md`, `ROADMAP.md` and the README file map current at the end of every session.
 - Work on a branch and open a pull request; Pon merges.
 
@@ -21,4 +21,5 @@ Roguelike KARDS-style card game for Pon (owner, non-programmer; directs the work
 ## Lessons
 - Deck-out decides long games: anything that shrinks a deck (fusion) must refill it.
 - A balance sweep must pair everyone with everyone; fixed pairings produce convincing nonsense.
-- Yuddh leftovers still in the tree but unused by the menus: `src/engine/duel.ts`, `src/game/net/link.ts`, the coach code in battle.ts, `Scenario.duel/online`. They compile; leave them until the coached battle or a duel mode needs them.
+- The coach in battle.ts serves the Ford Drill (`src/run/drill.ts`): its steps name cards from the fixed deal, so change `run.json` `drill` and the STEPS together, then run tests/drill.test.ts and tests/e2e/drill.cjs.
+- Yuddh leftovers still in the tree but unused by the menus: `src/engine/duel.ts`, `src/game/net/link.ts`, `Scenario.duel/online`. They compile; leave them until a duel mode needs them.

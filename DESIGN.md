@@ -76,6 +76,12 @@ Design pillars:
 
 Twelve short, hands-on lessons in `src/game/scenes/tutorial.ts`, built from the real card data and prices: welcome and the loop; reading a card (four numbers, with pins); Supply (a playable hand); a duel in five steps; earning gold (6 per win, 9 at an elite, six wins pay 42); spending gold (a pretend camp with 12 gold); training stars; evolving (all four families); fusing (the six recipes); defending the Fort (HP carry-over, repair, widening, gates, walls, towers); in the field (drag, Guard, Swift, Ranged, tactics, morale, weather, deck-out); ready to march. It is shown once, before the first new march (`Meta.tutorial`), and opens from the title (How to play), the muster and the camp (Field manual ?).
 
+## The Ford Drill (coached first battle)
+
+After the Field Manual teaches the rules, the Ford Drill teaches the board. It is a real battle at First Ford with a fixed deal (`src/run/drill.ts`, numbers in `run.json` → `drill`): you open with Levy, Swordsman, Light Rider and Archer and a 20-health Fort; Nera Vale fields a small Levy/Swordsman force on the easy AI behind a Palisade, with a 12-health Fort. The sergeant (Yuddh's coach layer in `battle.ts`) explains one thing at a time with a gold frame on what to look at: the two Forts; Supply and the 1-Supply cost of moving or attacking; deploy the Swordsman; read a card; end the turn; take the Front Line; foot soldiers move or attack, not both; Swift riders charge; Guard walls and Archers; ranks and breaking; Fort damage and gold on the march; read any card. Action steps move on by themselves after a few turns so nobody is stuck. Nothing carries over; Continue (win or lose) leads on.
+
+The first new march runs Field Manual → Ford Drill → muster (`Meta.drill`, offered once); Skip on the briefing goes straight to the muster. It can be replayed from the title (Ford drill). A beginner playing like the easy AI wins it about 96% of the time in roughly seven rounds.
+
 ## Decisions taken over the two ChatGPT plans (26 Nov)
 
 - Kept: the Bell Marches world and art, 4 families × 4 forms, stars, Marks-style currency (called gold), equal rivals, fort HP carry-over, repairs/expansion/gate, terrain, one fallback, the Fusion Forge hybrids and fort evolution, Codex and chronicle, seeded rewards.

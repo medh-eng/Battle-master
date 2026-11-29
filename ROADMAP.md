@@ -19,7 +19,7 @@
 - [x] Gemini music (9 pieces) and Pixabay effects (21) integrated
 - [x] Field Manual: interactive intro lessons
 - [x] Art batch 03: hybrids, structures, tactics, battlefields, commanders, fort (PR #5, wired in Nov 2026)
-- [ ] Coached first battle
+- [x] Coached first battle (the Ford Drill, 29 Nov 2026)
 - [ ] Evolution and fusion animations at camp
 
 ## Phase 3: Replay
