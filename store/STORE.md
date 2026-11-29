@@ -16,8 +16,8 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 | Category | Games → **Card** (alternative: Strategy) |
 | Tags | Card game, Roguelike, Strategy, Deck building, Offline, Medieval |
 | Price | Free (no adverts, no in-app purchases). Pon to confirm |
-| Contact email | **Pon to fill in** (also replaces `CONTACT_EMAIL` in `public/privacy.html`) |
-| Website | https://medh-eng.github.io/Battle-master/ |
+| Contact email | support@medhaneekahealthcare.in (the same for every Medhaneeka game) |
+| Website | https://games.medhaneekahealthcare.in |
 | Privacy policy | https://medh-eng.github.io/Battle-master/privacy.html |
 
 ### Short description (max 80)
@@ -85,7 +85,7 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 2. **Build.** Repo → Actions → *android* → Run workflow. In about 10 minutes the files are on the Releases page as a draft: `battle-master-debug.apk` (install on your phone to try it), `battle-master-release.aab` (upload this to Play).
 3. **Turn on GitHub Pages** (for the privacy policy URL): Settings → Pages → Deploy from a branch → `gh-pages`. Check that https://medh-eng.github.io/Battle-master/privacy.html opens.
 4. **Play Console** (play.google.com/console; one-time US$25 if there is no account yet): Create app → name *Battle Master: Bell Marches*, Game, Free.
-   - **Account type matters.** A *personal* account created after 13 Nov 2023 must run a **closed test with at least 12 testers for 14 days in a row** before it can publish. An *organization* account (Medhaneeka Healthcare Pvt Ltd, which needs a D-U-N-S number) does not. If Yuddh's account is personal, plan two weeks of closed testing with 12+ friends and family.
+   - **Account:** an *organization* account for Medhaneeka Healthcare Private Limited (D-U-N-S number applied for, Nov 2026). Organization accounts skip the 12-tester, 14-day closed-test rule; an internal test with a few phones is still wise before production.
 5. Fill in **Store listing** from this file: texts, icon, feature graphic, screenshots.
 6. Fill in **App content** from the table above.
 7. **Testing → Closed testing** (or Internal testing first): create a release, upload the `.aab`, paste the release notes, add testers' Gmail addresses, roll out. When the closed test is done, apply for production and promote the release.

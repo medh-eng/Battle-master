@@ -10,6 +10,8 @@ import { btn, domScene, h } from './march';
 export const PUBLISHER = 'Medhaneeka Games';
 export const COMPANY = 'Medhaneeka Healthcare Private Limited';
 export const PRIVACY_URL = 'https://medh-eng.github.io/Battle-master/privacy.html';
+export const SUPPORT_EMAIL = 'support@medhaneekahealthcare.in';
+export const WEBSITE = 'https://games.medhaneekahealthcare.in';
 
 const CSS = `
 #bm-ui .set{max-width:60em;margin:0 auto}
@@ -48,6 +50,7 @@ export function settingsScreen(stage: Stage, back: () => void, freshStart: () =>
         h('div', { class: 'panel story credits' },
           h('p', {}, h('b', {}, 'Battle Master: The Bell Marches'), ` · version ${__APP_VERSION__}`),
           h('p', {}, h('b', {}, 'Published by '), `${PUBLISHER}, a brand of ${COMPANY}, Nagpur, India.`),
+          h('p', {}, h('b', {}, 'Support: '), h('a', { href: `mailto:${SUPPORT_EMAIL}`, style: 'color:#ffd76a' }, SUPPORT_EMAIL), ' · ', h('a', { href: WEBSITE, target: '_blank', rel: 'noopener', style: 'color:#ffd76a' }, 'games.medhaneekahealthcare.in')),
           h('p', {}, h('b', {}, 'Design and direction: '), 'Pon.'),
           h('p', {}, h('b', {}, 'Programming: '), 'Claude (Anthropic), on the YUDDH engine.'),
           h('p', {}, h('b', {}, 'Paintings: '), 'made for this game by Pon with AI image tools.'),

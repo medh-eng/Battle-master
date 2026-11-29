@@ -37,6 +37,7 @@
 - [x] Settings & About (sound, fresh start, credits, privacy note, version); public privacy policy page (29 Nov)
 - [x] Store listing kit in `store/` (texts, feature graphic, screenshots, Data safety and rating answers, checklist) (29 Nov)
 - [ ] Pon: add the four signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS=battlemaster, KEY_PASSWORD), run Actions → android, install the debug APK on a phone
-- [ ] Pon: give Claude the contact email for the store listing and privacy policy (replaces CONTACT_EMAIL in public/privacy.html)
-- [ ] Pon: Play Console: create the app, fill the listing from store/STORE.md, upload the AAB to a closed test (12 testers × 14 days if the account is personal), then production
+- [x] Contact email support@medhaneekahealthcare.in and website games.medhaneekahealthcare.in in the privacy policy, credits and store kit (29 Nov)
+- [ ] Pon: decide the earning model (ads between battles and/or cosmetic purchases); Claude then builds it and updates the privacy policy and Data safety answers
+- [ ] Pon: Play Console: create the app, fill the listing from store/STORE.md, upload the AAB to an internal test, then production (organization account: D-U-N-S applied for)
 - [ ] Pon: Settings → Pages → Deploy from a branch → `gh-pages` (the deploy workflow publishes on every push to main)

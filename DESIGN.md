@@ -84,12 +84,12 @@ The first new march runs Field Manual → Ford Drill → muster (`Meta.drill`, o
 
 ## Release on Google Play (29 Nov 2026)
 
-- **App:** `com.medhaneeka.battlemaster` (permanent after the first upload), store title *Battle Master: Bell Marches*, icon label *Battle Master*, developer **Medhaneeka Games** (Medhaneeka Healthcare Private Limited). Version 1.0.0 (`package.json`; the Android `versionCode` is the workflow run number).
+- **App:** `com.medhaneeka.battlemaster` (permanent after the first upload), store title *Battle Master: Bell Marches*, icon label *Battle Master*, developer **Medhaneeka Games** (Medhaneeka Healthcare Private Limited, organization Play account), support support@medhaneekahealthcare.in, website games.medhaneekahealthcare.in. Version 1.0.0 (`package.json`; the Android `versionCode` is the workflow run number).
 - **Shell:** Capacitor, copied from Yuddh: landscape (`sensorLandscape`), immersive full screen, screen kept on, **no permissions**. The phone's Back presses the on-screen way back (`pressBack` in `ui/button.ts`; HTML screens use `DOM_BACK`: Close, Cancel, Back, ◀ Previous, Title screen); on the title the app closes. Target SDK 36 (Play requires API 36 for new apps from 31 Aug 2026). Icons and splash come from `resources/` via `@capacitor/assets` (navy `#071C41` adaptive background).
 - **Build:** `.github/workflows/android.yml` (Actions → android → Run workflow): debug APK always; signed release APK + AAB when the four `KEYSTORE_*` secrets exist (alias `battlemaster`). The upload keystore was generated on 29 Nov and handed to Pon. It is not in the repo, and Play App Signing holds the final key.
 - **Privacy:** the game collects nothing; saves stay in local storage. `public/privacy.html` is the public policy (served by gh-pages and bundled in the app). Settings → Fresh start erases every key.
 - **Settings & About** (title → Settings): music and sound toggles, fresh start (with confirmation), privacy note, credits, version.
-- **Store kit:** `store/STORE.md` (title, short and full descriptions, category, release notes, App content and Data safety answers, Pon's checklist including the 12-tester/14-day closed test for new personal accounts), `store/icon-512.png`, `store/feature-graphic-1024x500.png`, `store/screenshots/` (eight captioned 1920×1080).
+- **Store kit:** `store/STORE.md` (title, short and full descriptions, category, release notes, App content and Data safety answers, Pon's checklist), `store/icon-512.png`, `store/feature-graphic-1024x500.png`, `store/screenshots/` (eight captioned 1920×1080).
 
 ## Camp reveals, rival faces, Daily March (29 Nov 2026)
 
