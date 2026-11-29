@@ -28,10 +28,15 @@
 - [ ] Optional art: a portrait card face for each commander's briefing/end screen (they still show their signature card there)
 - [x] Coached first battle: the Ford Drill (29 Nov). Fixed First Ford deal, twelve English coach steps by the sergeant; first march runs Field Manual → Drill → muster; replay from the title (Ford drill)
 - [ ] Pon: play the Ford Drill once on a phone (title → Ford drill); tell Claude any step that is unclear or appears at the wrong moment
-- [ ] Camp: show a before/after card when evolving or fusing (animation), and the deck count change
-- [ ] Rival preview: show the rival's regiment cards as faces, not only text
-- [ ] Daily march: one seed per day for everyone, local best score
+- [x] Camp: before/after reveal when training, evolving or fusing, with stat changes and deck count (29 Nov)
+- [x] Rival preview: the rival's regiments and structures as card faces at camp (29 Nov)
+- [x] Daily March: one seed per day for everyone, score and today's best (29 Nov)
 - [ ] More rival archetypes and tactics; maybe component tokens (Armour, Spikes, Bowcraft) as rewards that unlock extra structure branches
 - [ ] Veteran (search AI) tuning for elite stops; measure win rates with a scripted human-like policy
-- [ ] Android build (copy Yuddh's `android/`, `capacitor.config.ts` with a new app id, and `android.yml`)
+- [x] Android app: com.medhaneeka.battlemaster, icons, splash, Back button, signed AAB workflow (29 Nov)
+- [x] Settings & About (sound, fresh start, credits, privacy note, version); public privacy policy page (29 Nov)
+- [x] Store listing kit in `store/` (texts, feature graphic, screenshots, Data safety and rating answers, checklist) (29 Nov)
+- [ ] Pon: add the four signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS=battlemaster, KEY_PASSWORD), run Actions → android, install the debug APK on a phone
+- [ ] Pon: give Claude the contact email for the store listing and privacy policy (replaces CONTACT_EMAIL in public/privacy.html)
+- [ ] Pon: Play Console: create the app, fill the listing from store/STORE.md, upload the AAB to a closed test (12 testers × 14 days if the account is personal), then production
 - [ ] Pon: Settings → Pages → Deploy from a branch → `gh-pages` (the deploy workflow publishes on every push to main)

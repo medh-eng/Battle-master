@@ -82,6 +82,21 @@ After the Field Manual teaches the rules, the Ford Drill teaches the board. It i
 
 The first new march runs Field Manual → Ford Drill → muster (`Meta.drill`, offered once); Skip on the briefing goes straight to the muster. It can be replayed from the title (Ford drill). A beginner playing like the easy AI wins it about 96% of the time in roughly seven rounds.
 
+## Release on Google Play (29 Nov 2026)
+
+- **App:** `com.medhaneeka.battlemaster` (permanent after the first upload), store title *Battle Master: Bell Marches*, icon label *Battle Master*, developer **Medhaneeka Games** (Medhaneeka Healthcare Private Limited). Version 1.0.0 (`package.json`; the Android `versionCode` is the workflow run number).
+- **Shell:** Capacitor, copied from Yuddh: landscape (`sensorLandscape`), immersive full screen, screen kept on, **no permissions**. The phone's Back presses the on-screen way back (`pressBack` in `ui/button.ts`; HTML screens use `DOM_BACK`: Close, Cancel, Back, ◀ Previous, Title screen); on the title the app closes. Target SDK 36 (Play requires API 36 for new apps from 31 Aug 2026). Icons and splash come from `resources/` via `@capacitor/assets` (navy `#071C41` adaptive background).
+- **Build:** `.github/workflows/android.yml` (Actions → android → Run workflow): debug APK always; signed release APK + AAB when the four `KEYSTORE_*` secrets exist (alias `battlemaster`). The upload keystore was generated on 29 Nov and handed to Pon. It is not in the repo, and Play App Signing holds the final key.
+- **Privacy:** the game collects nothing; saves stay in local storage. `public/privacy.html` is the public policy (served by gh-pages and bundled in the app). Settings → Fresh start erases every key.
+- **Settings & About** (title → Settings): music and sound toggles, fresh start (with confirmation), privacy note, credits, version.
+- **Store kit:** `store/STORE.md` (title, short and full descriptions, category, release notes, App content and Data safety answers, Pon's checklist including the 12-tester/14-day closed test for new personal accounts), `store/icon-512.png`, `store/feature-graphic-1024x500.png`, `store/screenshots/` (eight captioned 1920×1080).
+
+## Camp reveals, rival faces, Daily March (29 Nov 2026)
+
+- **Reveal:** training, evolving and fusing show the card before (dimmed) → arrow → after (glowing), the stat and keyword changes and the deck count, with the starUp/evolve/fuse sound. Tap or wait four seconds.
+- **Rival preview:** the camp shows the next rival's regiments and structures as small card faces (tap to enlarge) under the text line.
+- **Daily March** (title → Daily march): the seed comes from the device's date (`daySeed`), and the two starting families from that seed, so everyone gets the same march each day. Score = 100 per duel won + 250 for the Fifth Bell + Fort health + gold left − 50 per regroup. Today's best and attempt count are kept in `bm.daily.v1`. The summary shows the score and offers *Try today again*. The camp's top bar marks a daily march.
+
 ## Decisions taken over the two ChatGPT plans (26 Nov)
 
 - Kept: the Bell Marches world and art, 4 families × 4 forms, stars, Marks-style currency (called gold), equal rivals, fort HP carry-over, repairs/expansion/gate, terrain, one fallback, the Fusion Forge hybrids and fort evolution, Codex and chronicle, seeded rewards.

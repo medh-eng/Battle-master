@@ -7,7 +7,7 @@
    All rules live in src/run/run.ts; these screens only call it.
    ============================================================ */
 import { Container } from 'pixi.js';
-import { CARDS, baseId } from '../../engine/cards';
+import { CARDS, KW_LABEL, baseId } from '../../engine/cards';
 import { cardFaceUrl } from '../cards/paint';
 import { hasArt, loadBattlefield } from '../../assets/manifest';
 import { audio } from '../audio';
@@ -15,7 +15,7 @@ import type { Scene, Stage } from '../stage';
 import {
   DATA, FAMILIES, GATES, RIVALS, ROUTE, build, canFuseForm, cardOf, chooseRoad, currentNode, deckOf, dismiss, evolve, evolveCost,
   expand, familyName, familyOf, fuse, fusionOf, isHybrid, isLevy, loadMeta, nextForm, playId, recruit, repair, rewardById,
-  rivalArmy, routeOptions, structureUpgrades, takeReward, train, trainCost, upgradeGate, upgradeStructure,
+  rivalArmy, routeOptions, structureUpgrades, structuresOf, takeReward, train, trainCost, upgradeGate, upgradeStructure,
   type Family, type Result, type RunState
 } from '../../run/run';
 import { armyLine, rivalArt } from '../../run/battle';
@@ -64,6 +64,23 @@ const CSS = `
 #bm-ui .center{display:flex;flex-direction:column;align-items:center;text-align:center}
 #bm-ui .pick{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center;margin:1em 0}
 #bm-ui .pick .unit{width:clamp(110px,24vh,210px)}
+#bm-ui .reveal{position:fixed;inset:0;z-index:30;background:rgba(6,5,4,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;cursor:pointer;animation:rvIn .25s ease-out}
+#bm-ui .reveal h1{margin:0}
+#bm-ui .reveal .rvrow{display:flex;align-items:center;gap:clamp(.6em,3vw,2.4em)}
+#bm-ui .reveal .rvcard{width:clamp(96px,30vh,240px)}
+#bm-ui .reveal .rvcard img{width:100%;aspect-ratio:480/672;border-radius:10px;display:block;box-shadow:0 6px 18px rgba(0,0,0,.7)}
+#bm-ui .reveal .old img{filter:grayscale(.5) brightness(.75);animation:rvOld 1.1s ease-in forwards}
+#bm-ui .reveal .new{animation:rvNew .9s .55s cubic-bezier(.2,1.6,.4,1) both}
+#bm-ui .reveal .new img{box-shadow:0 0 0 3px #ffe9b0,0 0 36px 8px rgba(255,215,106,.75)}
+#bm-ui .reveal .arrow{font:700 clamp(28px,7vh,60px) Cinzel,serif;color:#ffd76a;text-shadow:0 0 12px #c98a4a;animation:rvArrow 1s .3s ease-in-out both}
+#bm-ui .reveal .delta{font:700 clamp(14px,3vh,24px) 'Alegreya Sans',sans-serif;color:#9cff8a;text-shadow:0 1px 4px #000;animation:rvIn .5s 1.2s both}
+#bm-ui .reveal .small{animation:rvIn .5s 1.5s both}
+@keyframes rvIn{from{opacity:0}to{opacity:1}}
+@keyframes rvOld{0%{transform:none}60%{transform:scale(.96)}100%{transform:scale(.92);opacity:.7}}
+@keyframes rvNew{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes rvArrow{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+#bm-ui .rvfaces{display:flex;gap:.35em;flex-wrap:wrap;margin-top:.45em}
+#bm-ui .rvfaces .face{width:clamp(44px,9vh,78px);border-radius:5px}
 #bm-ui .tag{display:inline-block;font:700 .75em Cinzel,serif;color:#1a1008;background:#e7c46e;border-radius:4px;padding:0 .4em;margin-right:.3em}
 #bm-ui .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(80px,14vh,130px),1fr));gap:.7em}
 #bm-ui .lock{filter:grayscale(1) brightness(.35)}
@@ -145,6 +162,7 @@ function stepper(s: RunState): HTMLElement {
 }
 function topBar(s: RunState, extra: (Node | string)[] = []): HTMLElement {
   return h('div', { class: 'bar' },
+    s.daily ? h('span', { class: 'chip', style: 'background:#6b3a12' }, `☀ Daily March ${s.daily}`) : null,
     h('span', { class: 'chip gold' }, `⛃ ${goldTxt(s.gold)}`),
     h('span', { class: 'chip' }, `♜ Fort ${s.fort.hp}/${s.fort.maxHp}`),
     h('span', { class: 'chip' }, `⚔ ${s.wins} won`),
@@ -207,12 +225,51 @@ export function routeScreen(stage: Stage, s: RunState, done: () => void, quit: (
   });
 }
 
+/** the moment a regiment changes at camp: what it was, an arrow, what it is now (glowing), and what changed.
+    Tap anywhere to close; it closes by itself after a few seconds. */
+function reveal(root: HTMLElement, title: string, before: string[], after: string, deckBefore: number, deckAfter: number, sfx: 'evolve' | 'starUp' | 'fuse' | 'deploy'): void {
+  const a = CARDS[after];
+  const b0 = before[0] ? CARDS[before[0]] : null;
+  const parts: string[] = [];
+  if (b0 && a.type === 'unit') {
+    const da = (a.atk ?? 0) - Math.max(...before.map(id => CARDS[id].atk ?? 0)), dh = (a.hp ?? 0) - Math.max(...before.map(id => CARDS[id].hp ?? 0));
+    if (da) parts.push(`${da > 0 ? '+' : ''}${da} attack`);
+    if (dh) parts.push(`${dh > 0 ? '+' : ''}${dh} health`);
+    const newKw = (a.kw ?? []).filter(k => !before.some(id => CARDS[id].kw?.includes(k)));
+    if (newKw.length) parts.push(`new: ${newKw.map(k => KW_LABEL[k]).join(', ')}`);
+  }
+  const deck = deckAfter === deckBefore ? `Deck: ${deckAfter} cards` : `Deck: ${deckBefore} → ${deckAfter} cards`;
+  const box = h('div', { class: 'reveal' },
+    h('h1', {}, title),
+    h('div', { class: 'rvrow' },
+      ...before.flatMap((id, i) => [i ? h('div', { class: 'arrow' }, '+') : null, h('div', { class: 'rvcard old' }, h('img', { src: cardFaceUrl(id), alt: CARDS[id].name }))]),
+      before.length ? h('div', { class: 'arrow' }, '➜') : null,
+      h('div', { class: 'rvcard new' }, h('img', { src: cardFaceUrl(after), alt: a.name }))),
+    h('div', { class: 'delta' }, parts.length ? parts.join(' · ') : a.name),
+    h('div', { class: 'small' }, `${deck} · tap to continue`));
+  const close = (): void => { box.remove(); clearTimeout(t); };
+  const t = setTimeout(close, 4200);
+  box.addEventListener('click', close);
+  root.appendChild(box);
+  setTimeout(() => audio.play(sfx), 550);
+}
+
 /* ---------------- 3. camp ---------------- */
 export function campScreen(stage: Stage, s: RunState, save: () => void, march: () => void, quit: () => void, help?: () => void): Scene {
   return domScene(stage, currentNode(s)?.battlefield ?? 'first_ford', 'music_camp', root => {
     let msg: Result | null = null;
     let fuseA: number | null = null;
     let tab: 'army' | 'fort' | 'deck' = 'army';
+    /** a purchase that changes a regiment: do it, then show the before and after */
+    const changed = (title: string, before: string[], doIt: () => Result, uid: number | null, sfx: 'evolve' | 'starUp' | 'fuse'): void => {
+      const deckBefore = deckOf(s).length, uidsBefore = new Set(s.regiments.map(x => x.uid));
+      const r = doIt();
+      msg = r;
+      if (!r.ok) { draw(); return; }
+      save(); draw();
+      const after = uid !== null ? s.regiments.find(x => x.uid === uid) : s.regiments.find(x => !uidsBefore.has(x.uid) && !isLevy(x));
+      if (after) reveal(root, title, before, playId(after), deckBefore, deckOf(s).length, sfx);
+    };
     const act = (r: Result): void => { msg = r; if (r.ok) { audio.play(r.note.includes('fuse') || r.note.includes('evolves') ? 'deploy' : 'coin'); save(); } draw(); };
 
     const regimentCard = (uid: number): HTMLElement => {
@@ -223,10 +280,10 @@ export function campScreen(stage: Stage, s: RunState, save: () => void, march: (
       const actions = h('div', { class: 'actions' });
       if (fuseA !== null) {
         if (sel) actions.append(btn('Cancel fusion', () => { fuseA = null; draw(); }, { alt: true }));
-        else actions.append(btn(fuseHint ? `Fuse → ${fuseHint} (${DATA.costs.fuse})` : 'No recipe', () => { const a = fuseA!; fuseA = null; act(fuse(s, a, r.uid)); }, { off: !fuseHint || !canFuseForm(r) || s.gold < DATA.costs.fuse }));
+        else actions.append(btn(fuseHint ? `Fuse → ${fuseHint} (${DATA.costs.fuse})` : 'No recipe', () => { const a = fuseA!; fuseA = null; const pa = s.regiments.find(x => x.uid === a)!; changed('Fused', [playId(pa), playId(r)], () => fuse(s, a, r.uid), null, 'fuse'); }, { off: !fuseHint || !canFuseForm(r) || s.gold < DATA.costs.fuse }));
       } else {
-        if (tc !== null) actions.append(btn(`Train ${'★'.repeat(r.stars + 1)} (${tc})`, () => act(train(s, r.uid)), { off: s.gold < tc }));
-        if (nf && ec !== null) actions.append(btn(`Evolve → ${CARDS[nf].name} (${ec})`, () => act(evolve(s, r.uid)), { off: s.gold < ec }));
+        if (tc !== null) actions.append(btn(`Train ${'★'.repeat(r.stars + 1)} (${tc})`, () => changed(`Trained ${'★'.repeat(r.stars + 1)}`, [playId(r)], () => train(s, r.uid), r.uid, 'starUp'), { off: s.gold < tc }));
+        if (nf && ec !== null) actions.append(btn(`Evolve → ${CARDS[nf].name} (${ec})`, () => changed('Evolved', [playId(r)], () => evolve(s, r.uid), r.uid, 'evolve'), { off: s.gold < ec }));
         if (!isHybrid(r) && !isLevy(r)) actions.append(btn(canFuseForm(r) ? 'Fuse with…' : `Fuse at form ${ROMAN[DATA.fusion.minForm]}`, () => { fuseA = r.uid; msg = { ok: true, note: 'Choose a regiment of another family to fuse with.' }; draw(); }, { alt: true, off: !canFuseForm(r) }));
         if (s.regiments.length > DATA.minRegiments) actions.append(btn('Dismiss', () => act(dismiss(s, r.uid)), { alt: true }));
       }
@@ -290,7 +347,8 @@ export function campScreen(stage: Stage, s: RunState, save: () => void, march: (
           h('div', { style: 'width:clamp(60px,12vh,110px)' }, portrait(n.rival, r.hero)),
           h('div', { style: 'flex:1;min-width:14em' }, h('h2', {}, `Next: ${r.name} at ${n.name}`),
             h('div', { class: 'small' }, WEATHER[n.weather]),
-            h('div', { class: 'small' }, `Their army (same budget as yours): ${armyLine(rv)}`)),
+            h('div', { class: 'small' }, `Their army (same budget as yours): ${armyLine(rv)}`),
+            h('div', { class: 'rvfaces' }, ...rv.regiments.slice().sort((x, y) => CARDS[playId(y)].cost - CARDS[playId(x)].cost).map(x => face(playId(x))), ...structuresOf(rv).map(c => face(c)))),
           btn('March to battle ⚔', march, { big: true })),
         h('div', { class: `toast ${msg && !msg.ok ? 'bad' : ''}` }, msg ? (msg.ok ? msg.note : msg.reason) : ''),
         h('div', { class: 'row', style: 'margin-bottom:.6em' },
@@ -335,7 +393,7 @@ export function lostScreen(stage: Stage, s: RunState, again: () => void, end: ()
   });
 }
 
-export function summaryScreen(stage: Stage, s: RunState, again: () => void, title: () => void): Scene {
+export function summaryScreen(stage: Stage, s: RunState, again: () => void, title: () => void, daily: { score: number; best: boolean; rec: { best: number; tries: number } } | null = null): Scene {
   const won = s.phase === 'won';
   return domScene(stage, won ? 'ui_march_won' : 'ui_defeat', won ? 'music_march_won' : 'music_defeat', root => {
     const m = loadMeta();
@@ -343,10 +401,13 @@ export function summaryScreen(stage: Stage, s: RunState, again: () => void, titl
       h('div', { class: 'center' },
         h('h1', {}, won ? 'The Fifth Bell rings' : 'The march is over'),
         h('div', { class: 'story' }, won ? `You rang the bell at Fifth Bell with your Fort at ${s.fort.hp}/${s.fort.maxHp}.` : `Your march won ${s.wins} of ${ROUTE.length} duels.`),
+        daily ? h('div', { class: 'panel', style: 'margin-top:.6em' }, h('h2', {}, `Daily March · ${s.daily}`),
+          h('div', { class: 'story' }, `Score ${daily.score}${daily.best ? ' · a new best for today!' : ` · today's best ${daily.rec.best}`} · attempt ${daily.rec.tries}`),
+          h('div', { class: 'small' }, '100 per duel won, 250 for the Fifth Bell, plus Fort health and gold left, minus 50 per regroup. A new march tomorrow.')) : null,
         h('div', { class: 'row', style: 'justify-content:center;margin:1em 0' }, ...s.regiments.map(r => h('div', { class: 'unit' }, face(playId(r)))))),
       h('div', { class: 'panel' }, h('h2', {}, 'Chronicle of the march'), ...s.chronicle.map(t => h('div', { class: 'small' }, '• ' + t))),
       h('div', { class: 'panel small' }, `Marches: ${m.marches} · Victories: ${m.victories} · Best: ${m.bestStop} duels won · Cards discovered: ${m.discovered.length}`),
-      h('div', { class: 'row', style: 'justify-content:center' }, btn('New march', again, { big: true }), btn('Title screen', title, { alt: true })));
+      h('div', { class: 'row', style: 'justify-content:center' }, btn(daily ? 'Try today again' : 'New march', again, { big: true }), btn('Title screen', title, { alt: true })));
   });
 }
 

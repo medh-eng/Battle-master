@@ -20,13 +20,14 @@
 - [x] Field Manual: interactive intro lessons
 - [x] Art batch 03: hybrids, structures, tactics, battlefields, commanders, fort (PR #5, wired in Nov 2026)
 - [x] Coached first battle (the Ford Drill, 29 Nov 2026)
-- [ ] Evolution and fusion animations at camp
+- [x] Evolution and fusion reveals at camp (29 Nov 2026)
 
 ## Phase 3: Replay
-- [ ] Daily march
+- [x] Daily March (29 Nov 2026)
 - [ ] More commanders, tactics and structure branches
 - [ ] Veteran AI tuning
 
 ## Phase 4: Release
-- [ ] Android app (Capacitor)
-- [ ] Store listing, credits screen, privacy
+- [x] Android app (Capacitor, com.medhaneeka.battlemaster, 29 Nov 2026)
+- [x] Store listing kit, Settings with credits, privacy policy (29 Nov 2026)
+- [ ] Closed test with 12+ testers, then production on Google Play (Pon)

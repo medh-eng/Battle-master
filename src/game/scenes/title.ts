@@ -29,7 +29,7 @@ const NOTICE_KEY = 'bm.notice.v1';
 const noticeSeen = (): boolean => { try { return localStorage.getItem(NOTICE_KEY) === '1'; } catch { return true; } };
 const markNotice = (): void => { try { localStorage.setItem(NOTICE_KEY, '1'); } catch { /* private mode */ } };
 
-export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; drill(): void; record: string }
+export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; drill(): void; settings(): void; daily(): void; record: string }
 export function titleScene(stage: Stage, go: TitleGo): Scene {
   const s: Scene = new Container();
   const painting = Texture.from(battlefieldUrl('title'));
@@ -104,19 +104,25 @@ export function titleScene(stage: Stage, go: TitleGo): Scene {
     buttons.removeChildren().forEach(c => c.destroy({ children: true }));
     const list: [string, () => void, boolean][] = [];
     if (go.resume) list.push(['Continue march', go.resume, true]);
-    list.push(['New march', go.march, !go.resume], ['Quick duel', go.quick, false], ['Codex', go.codex, false], ['How to play', go.learn, false], ['Ford drill', go.drill, false]);
+    list.push(['New march', go.march, !go.resume], ['Daily march', go.daily, false], ['Quick duel', go.quick, false], ['Codex', go.codex, false], ['How to play', go.learn, false], ['Ford drill', go.drill, false]);
+    // phones: two columns (three when there are seven buttons), the odd last button centred; desktop: one column
+    const cols = ph && list.length > 6 ? 3 : 2;
     list.forEach(([label, fn, primary], i) => {
       // one choice per visit: a second tap while a battle's paintings load would start a second scene
-      const b = makeButton(label, () => { if (chosen) return; chosen = true; fn(); }, { primary, w: ph ? 380 : 400, ui: ph ? 1.1 : 1 });
-      // phones: two columns, the odd last button centred; desktop: one column
-      if (ph) b.position.set(i === list.length - 1 && list.length % 2 ? W / 2 : W / 2 + (i % 2 ? 1 : -1) * 270, 426 + Math.floor(i / 2) * 72);
-      else b.position.set(W / 2, 560 + i * 66);
+      const b = makeButton(label, () => { if (chosen) return; chosen = true; fn(); }, { primary, w: ph ? (cols === 3 ? 330 : 380) : 400, ui: ph ? (cols === 3 ? 1 : 1.1) : 1 });
+      if (ph) {
+        const row = Math.floor(i / cols), inRow = Math.min(cols, list.length - row * cols), col = i % cols;
+        const gap = cols === 3 ? 350 : 540;
+        b.position.set(W / 2 + (col - (inRow - 1) / 2) * gap, 426 + row * 72);
+      } else b.position.set(W / 2, 560 + i * (list.length > 6 ? 60 : 66));
       buttons.addChild(b);
     });
     about.removeChildren().forEach(c => c.destroy({ children: true }));
     const ab = makeButton('The story', openNotice, { w: 190, ui: ph ? 0.85 : 1 });
     ab.position.set(ph ? W - 106 : W - 140, ph ? 40 : 56);
-    about.addChild(ab);
+    const sb = makeButton('Settings', () => { if (chosen) return; chosen = true; go.settings(); }, { w: 190, ui: ph ? 0.85 : 1 });
+    sb.position.set(ph ? 106 : 140, ph ? 40 : 56);
+    about.addChild(ab, sb);
     pool2.position.set(W / 2, ph ? 530 : 800); pool2.width = ph ? 1400 : 900; pool2.height = ph ? 400 : 640;
     note.style.fontSize = Math.round(20 * k); note.position.set(W / 2, H - (ph ? 34 : 40));
     specks.forEach(p => p.g.position.set(Math.random() * W, Math.random() * H));

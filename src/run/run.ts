@@ -35,6 +35,8 @@ export interface RunState extends Army {
   battleSeed: number;
   /** Fort health when the current battle began (a retry restores it) */
   entryHp: number;
+  /** a Daily March: the day it belongs to (YYYY-MM-DD) */
+  daily?: string;
 }
 
 export const DATA = RUN;
@@ -418,6 +420,45 @@ export function discover(s: RunState, st: Store | null = store()): Meta {
   m.bestStop = Math.max(m.bestStop, s.wins);
   saveMeta(m, st);
   return m;
+}
+
+/* ---------------- the Daily March: one seed per day, the same for everyone ---------------- */
+/** today's date on this device, as YYYY-MM-DD */
+export function dayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+/** a stable number from the date (FNV-1a) */
+export function daySeed(day: string): number {
+  let x = 2166136261;
+  for (const ch of `bell-marches:${day}`) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
+  return x || 1;
+}
+/** the day's march: its two regiments are chosen by the day, so everyone starts alike */
+export function dailyRun(day = dayKey()): RunState {
+  const seed = daySeed(day);
+  const fams = shuffle(FAMILIES.slice(), rngFactory(seed)).slice(0, RUN.start.pick) as Family[];
+  const s = newRun(fams, seed);
+  s.daily = day;
+  s.chronicle[0] = `Daily March for ${day}: ${s.chronicle[0]}`;
+  return s;
+}
+/** a march's score: 100 per duel won, 250 for ringing the Fifth Bell, plus the Fort's health and gold left, minus 50 per regroup */
+export function marchScore(s: RunState): number {
+  return s.wins * 100 + (s.phase === 'won' ? 250 : 0) + Math.max(0, s.fort.hp) + s.gold - (RUN.retries - s.retries) * 50;
+}
+export interface DailyRecord { day: string; best: number; tries: number }
+const DAILY = 'bm.daily.v1';
+export function loadDaily(day = dayKey(), st: Store | null = store()): DailyRecord {
+  try { const d = JSON.parse(st?.getItem(DAILY) || 'null') as DailyRecord | null; if (d && d.day === day) return d; } catch { /* fresh */ }
+  return { day, best: 0, tries: 0 };
+}
+/** count a finished daily march; returns the record and whether this was a new best */
+export function recordDaily(s: RunState, st: Store | null = store()): { rec: DailyRecord; score: number; best: boolean } {
+  const rec = loadDaily(s.daily!, st), score = marchScore(s);
+  const best = score > rec.best;
+  rec.tries += 1; if (best) rec.best = score;
+  try { st?.setItem(DAILY, JSON.stringify(rec)); } catch { /* blocked */ }
+  return { rec, score, best };
 }
 
 /* ---------------- a quick duel: two generated armies of equal budget ---------------- */

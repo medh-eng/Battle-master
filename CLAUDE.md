@@ -18,6 +18,13 @@ Roguelike KARDS-style card game for Pon (owner, non-programmer; directs the work
 - Screens between battles are HTML (`#bm-ui`) over the Pixi backdrop (`domScene` in scenes/march.ts); card faces come from `cardFaceUrl` (canvas → data URL). All paintings are loaded at boot (`loadArt(CARD_ART)`) so faces are never placeholders by mistake.
 - Battlefields not yet painted fall back to `first_ford` (`battlefieldName` in manifest.ts, list written by `npm run assets` to `src/assets/battlefields.json`).
 
+## Android and the Play Store
+- `capacitor.config.ts` appId **com.medhaneeka.battlemaster** is permanent once the first AAB is on Play. The sandbox cannot build Android (no SDK, Google's servers blocked): never try. The `android` workflow is the only build path; `android/app/src/main/assets/public` is gitignored and recreated by `npx cap sync android` in CI. After web changes nothing Android-side needs editing.
+- The upload keystore is NOT in the repo. Pon holds it, and it lives in the four Actions secrets.
+- The phone's Back calls `window.__yuddhBack` → `pressBack` (ui/button.ts). Renaming a Pixi button in `BACK_LABELS` or an HTML button in `DOM_BACK` (Close, Cancel, Back, ◀ Previous, Title screen) breaks Back on that screen.
+- New localStorage keys must be added to `KEYS` in scenes/settings.ts so Fresh start erases them, and to the privacy policy if they hold anything new.
+- Store texts and screenshots live in `store/`; refresh the screenshots when screens change (`tests/e2e/*.cjs` at 1920×1080, then caption them like the existing ones).
+
 ## Lessons
 - Deck-out decides long games: anything that shrinks a deck (fusion) must refill it.
 - A balance sweep must pair everyone with everyone; fixed pairings produce convincing nonsense.
