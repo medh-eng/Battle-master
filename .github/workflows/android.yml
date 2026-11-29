@@ -1,0 +1,96 @@
+# Builds the Android app: an APK to install on a phone straight away, and
+# an AAB to upload to Google Play. Run it from the Actions tab ("Run workflow").
+#
+# The debug APK always builds. The release APK + AAB are signed only when the
+# repo has these Actions secrets (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64   the upload keystore, base64 one line
+#   KEYSTORE_PASSWORD its password
+#   KEY_ALIAS         battlemaster
+#   KEY_PASSWORD      same password
+# Without them the release step is skipped and only the debug APK is produced.
+name: android
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # lets the build attach the files to a (draft) Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # the secrets context is not allowed in a step's `if`, so test it here once
+      HAS_KEYS: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build debug APK (installable on any phone)
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Build signed release APK + AAB for Google Play
+        if: env.HAS_KEYS == 'true'
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > /tmp/upload.keystore
+          export KEYSTORE_FILE=/tmp/upload.keystore
+          cd android && ./gradlew assembleRelease bundleRelease
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/battle-master-debug.apk
+          [ -f android/app/build/outputs/apk/release/app-release.apk ] && cp android/app/build/outputs/apk/release/app-release.apk out/battle-master-release.apk || true
+          [ -f android/app/build/outputs/bundle/release/app-release.aab ] && cp android/app/build/outputs/bundle/release/app-release.aab out/battle-master-release.aab || true
+          ls -la out/
+
+      - name: Inspect the APKs (signature, SDK levels, package id)
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for f in out/*.apk; do
+            echo "=== $f"
+            $BT/apksigner verify --verbose --print-certs "$f" 2>&1 | head -12 || true
+            $BT/aapt2 dump badging "$f" 2>&1 | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" || true
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: battle-master-android
+          path: out/*
+          retention-days: 30
+
+      # The same files again as a DRAFT Release: each one downloads on its own (no zip),
+      # which is easiest on a phone. A draft is visible only to people with write access
+      # to the repo. Find it under the repo's Releases page.
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          tag_name: android-build-${{ github.run_number }}
+          name: Battle Master Android build ${{ github.run_number }}
+          body: |
+            battle-master-release.aab  -> upload this to the Google Play Console
+            battle-master-release.apk  -> signed, installs on a phone
+            battle-master-debug.apk    -> quick test install
+          files: out/*

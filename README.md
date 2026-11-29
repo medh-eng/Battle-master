@@ -12,9 +12,9 @@ A roguelike card war in the tradition of KARDS, built on the engine of [YUDDH](h
 | 1 | Full march: muster, 7 stops with forks, camp (recruit, train ★, evolve I–IV, fuse hybrids, fort), rewards, second chance, equal rivals, save and resume, Codex, Quick duel | Done: playable, balance-simulated |
 | 2 | Art batch 03 (12 hybrids, 7 structures, 6 tactics, 9 battlefields, 10 commanders, fort) | Done |
 | 3 | Coached first battle (the Ford Drill) | Done (29 Nov 2026) |
-| 3 | Camp evolve/fuse animations | Next |
-| 3 | Daily march (seeded), more tactics and rival archetypes, Veteran AI tuning | |
-| 4 | Android (Capacitor, as in Yuddh), store listing | |
+| 3 | Camp before/after reveals, rival army as card faces, Daily March | Done (29 Nov 2026) |
+| 4 | Android app (com.medhaneeka.battlemaster), Settings & About, privacy policy, store listing kit (`store/`) | Done (29 Nov 2026); Pon uploads to Play |
+| 5 | More tactics and rival archetypes, Veteran AI tuning | Next |
 
 ## For AI agents: read this instead of exploring the repo
 
@@ -30,6 +30,11 @@ Read `DESIGN.md` (what the game is), `TASKS.md` (what is next), `CLAUDE.md` (wor
 | The screens between battles (muster, road, camp, reward, defeat, summary, Codex) | `src/game/scenes/march.ts` (HTML over the Pixi backdrop) |
 | The Field Manual (illustrated lessons on cards, gold, upgrades and defence) | `src/game/scenes/tutorial.ts` |
 | The Ford Drill: the coached first battle (fixed deal; numbers in run.json `drill`; coach steps in battle.ts) | `src/run/drill.ts` |
+| Settings & About (sound, fresh start, privacy note, credits, version) | `src/game/scenes/settings.ts` |
+| Daily March (seed per day, score, today's best) | `src/run/run.ts` (`dailyRun`, `marchScore`, `recordDaily`) |
+| Privacy policy (public page) | `public/privacy.html` → https://medh-eng.github.io/Battle-master/privacy.html |
+| The Android app (Play Store APK/AAB) | `capacitor.config.ts`, `android/` (landscape, immersive, Back → `pressBack` in ui/button.ts), `resources/` (icon/splash masters), built by `.github/workflows/android.yml` |
+| Store listing: texts, icon, feature graphic, screenshots, Data safety answers, upload checklist | `store/` (`store/STORE.md`) |
 | The flow between screens | `src/main.ts` (`go()` switches on the run's `phase`) |
 | Battle rules (fort structures, gate thorns, healing tactic) | `src/engine/rules.ts` |
 | The battle screen | `src/game/scenes/battle.ts` (Yuddh's, with `Scenario.run` for the Continue button) |
@@ -44,7 +49,10 @@ src/run/        run.ts (the march), battle.ts (stop → Scenario), drill.ts (the
 src/game/       Pixi renderer: stage, theme, audio, scenes (title, battle, march), cards (painter, views), ui
 src/assets/     card-art.json, battlefields.json, sfx.json (written by npm run assets), manifest.ts (loading, fallbacks)
 scripts/        convert-assets.mjs (masters → WebP/MP3), compose.py (original music)
-tests/          engine.test.ts, run.test.ts, balance.test.ts, drill.test.ts; e2e/march.cjs and e2e/drill.cjs (scripted browser playtests)
+tests/          engine.test.ts, run.test.ts, balance.test.ts, drill.test.ts, daily.test.ts; e2e/march.cjs, e2e/drill.cjs, e2e/screens.cjs (scripted browser playtests)
+android/        the Google Play app (Capacitor); never built here (no Android SDK in the sandbox), only by the android workflow
+resources/      icon and splash masters for @capacitor/assets
+store/          Play Store listing kit
 art/            prompt sheets, credits, masters in art/source/; archive-chatgpt-prototype/ (earlier review notes)
 ```
 

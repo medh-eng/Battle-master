@@ -24,10 +24,11 @@ import { audio } from './game/audio';
 import { CARD_ART, loadArt, loadBattlefield, loadUi } from './assets/manifest';
 import { FONT_BODY, FONT_SERIF, FONT_STORY, FONT_TITLE } from './game/theme';
 import {
-  beginBattle, clearRun, discover, finishBattle, loadMeta, loadRun, newRun, quickRun, retry, saveMeta, saveRun, type RunState
+  beginBattle, clearRun, dailyRun, discover, finishBattle, loadDaily, loadMeta, loadRun, newRun, quickRun, recordDaily, retry, saveMeta, saveRun, type RunState
 } from './run/run';
 import { runScenario } from './run/battle';
 import { drillScenario } from './run/drill';
+import { settingsScreen } from './game/scenes/settings';
 
 /** a quiet "loading" line over the screen while something is fetched */
 async function loading<T>(p: Promise<T>): Promise<T> {
@@ -105,8 +106,9 @@ async function boot(): Promise<void> {
     if (s.phase === 'won') m.victories += 1;
     m.bestStop = Math.max(m.bestStop, s.wins);
     saveMeta(m);
+    const daily = s.daily ? recordDaily(s) : null;
     clearRun(); run = null;
-    stage.show(summaryScreen(stage, s, march, title));
+    stage.show(summaryScreen(stage, s, s.daily ? daily_ : march, title, daily));
   };
 
   /** the Field Manual; `back` is where Close and the last button lead. Seeing it once is remembered. */
@@ -139,8 +141,19 @@ async function boot(): Promise<void> {
     if (loadMeta().tutorial) firstDrill(); else manual(firstDrill, loadMeta().drill ? 'Muster my march' : 'To the Ford Drill');
   };
 
+  /** today's Daily March: the same regiments and deals for everyone today */
+  const daily_ = (): void => {
+    void loading(artReady).then(() => {
+      run = dailyRun();
+      const m = loadMeta(); m.marches += 1; saveMeta(m);
+      discover(run);
+      go();
+    });
+  };
+
   const title = (): void => {
     const m = loadMeta();
+    const today = loadDaily();
     const record = m.marches ? `Marches: ${m.marches} · Victories at Fifth Bell: ${m.victories} · Best: ${m.bestStop} duels won` : 'Seven duels on the road to Fifth Bell. Every rival is your equal.';
     stage.show(titleScene(stage, {
       resume: run ? () => void loading(artReady).then(go) : null,
@@ -149,7 +162,9 @@ async function boot(): Promise<void> {
       codex: () => void loading(artReady).then(() => stage.show(codexScreen(stage, title))),
       learn: () => manual(title),
       drill: () => drill(title),
-      record
+      daily: daily_,
+      settings: () => stage.show(settingsScreen(stage, title, () => { run = null; title(); })),
+      record: today.tries ? `${record} · Today's Daily March best: ${today.best}` : record
     }));
   };
   title();

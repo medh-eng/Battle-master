@@ -48,10 +48,21 @@ export function makeButton(label: string, onTap: () => void, opts: { w?: number;
 /** The phone's own Back (button or swipe), called by the Android shell: press the on-screen way back.
     Returns 'exit' when there is nothing to go back to (the title screen), so the shell can close the app. */
 const BACK_LABELS = ['Close', 'Understood', 'Resume', 'Back', 'Change player 1', 'Title screen'];
+/** the HTML screens' ways back, most specific first (Title screen last: from the title itself the app closes) */
+const DOM_BACK = ['Close', 'Cancel', 'Back', '◀ Previous', 'Title screen'];
 export function pressBack(): 'ok' | 'exit' {
   // the two-phone pairing panel is plain HTML laid over the game
   const dom = document.querySelector<HTMLButtonElement>('#yp #b');
   if (dom) { dom.click(); return 'ok'; }
+  // Battle Master's screens between battles are HTML (#bm-ui): press their way back, the topmost dialog first
+  const ui = document.getElementById('bm-ui');
+  if (ui) {
+    const buttons = [...ui.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].reverse();
+    for (const label of DOM_BACK) {
+      const b = buttons.find(x => (x.textContent || '').trim().startsWith(label));
+      if (b) { b.click(); return 'ok'; }
+    }
+  }
   const visible = [...live].filter(b => !b.destroyed && b.parent && shownOnScreen(b));
   for (const label of BACK_LABELS) {
     const b = visible.filter(x => x.label === label).pop(); // the newest one is the one on top
