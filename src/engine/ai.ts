@@ -9,6 +9,7 @@ import {
   allUnits, applyAction, canAttack, canMove, canPlay, findUnit, koshaCost, lineCount, other, wouldRout
 } from './rules';
 import { searchTurn } from './search';
+import { rngFactory } from './rules';
 import type { AiLevel, CardDef, GameState, PlayerIndex, Target, Unit } from './types';
 
 interface PlayOption { i: number; c: CardDef; target: Target | null; kind: 'unit' | 'removal' | 'order'; victim?: Unit }
@@ -134,6 +135,12 @@ function orderValue(st: GameState, pIdx: PlayerIndex, entry: PlayOption): number
   if (id === 'nd_kashtha_prakara') return p.yantras.length >= 2 ? 0 : 3.5;
   if (id === 'm_garuda_vyuha') return allUnits(st, pIdx).filter(x => x.unit.canAct && !x.unit.attacked).length >= 2 ? 7 : 0;
   if (id === 'm_makara_vyuha') return st.front.owner === pIdx && st.front.units.length >= 2 ? 6 : 0;
+  // Battle Master's data-driven area damage (Rockfall): worth it against a crowd, or to finish wounded units
+  if (entry.c.damageAll) {
+    const foes = allUnits(st, enemy);
+    const kills = foes.filter(x => x.unit.hp <= (entry.c.damageAll as number)).reduce((v, x) => v + unitValue(x.unit) + 1, 0);
+    return foes.length >= 3 ? 4 + foes.length + kills : foes.length === 2 ? 2 + kills : kills;
+  }
   return 3;
 }
 
@@ -271,6 +278,9 @@ export function aiTurn(st: GameState, pIdx: PlayerIndex, level?: AiLevel): void 
   if (st.over) return;
   const lvl = level || st.aiLevel || 'normal';
   if (lvl === 'search') { searchTurn(st, pIdx); return; }
+  // a sharper commander: some turns are planned by the search AI. The draw is a pure hash of the
+  // seed and the turn, so a resumed battle and the tests replay the same choices.
+  if (st.searchShare && rngFactory(st.seed * 7 + st.turn * 131 + pIdx * 17)() < st.searchShare) { searchTurn(st, pIdx); return; }
   if (lvl === 'hard') {
     aiPlayPhase(st, pIdx, 'normal');
     hardCombatPhase(st, pIdx);

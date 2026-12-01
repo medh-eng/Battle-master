@@ -912,6 +912,44 @@
    "buffAtk": 1,
    "draw": 2,
    "kind": "shakti"
+  },
+  {
+   "id": "t_crossbow",
+   "name": "Crossbow Bolt",
+   "sub": "Tactic",
+   "empire": "neutral",
+   "glyph": "✦",
+   "type": "order",
+   "cost": 3,
+   "text": "Deal 4 damage to an enemy unit.",
+   "rarity": "rare",
+   "target": "enemyUnit",
+   "power": 4
+  },
+  {
+   "id": "t_rockfall",
+   "name": "Rockfall",
+   "sub": "Tactic",
+   "empire": "neutral",
+   "glyph": "✦",
+   "type": "order",
+   "cost": 3,
+   "text": "Deal 1 damage to every enemy unit.",
+   "rarity": "rare",
+   "damageAll": 1
+  },
+  {
+   "id": "t_rally",
+   "name": "Rally the Banners",
+   "sub": "Tactic",
+   "empire": "neutral",
+   "glyph": "✦",
+   "type": "order",
+   "cost": 3,
+   "text": "Heal every friendly unit by 2. Every friendly unit gains +1 attack.",
+   "rarity": "epic",
+   "healUnits": 2,
+   "buffAtk": 1
   }
  ],
  "pendingArt": []
