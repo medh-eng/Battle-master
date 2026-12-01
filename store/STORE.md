@@ -15,7 +15,7 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 | Developer name | Medhaneeka Games |
 | Category | Games → **Card** (alternative: Strategy) |
 | Tags | Card game, Roguelike, Strategy, Deck building, Offline, Medieval |
-| Price | Free (no adverts, no in-app purchases). Pon to confirm |
+| Price | **Free**, contains ads, offers in-app purchases (No Ads, card backs, Supporter's Bell: cosmetic only) |
 | Contact email | support@medhaneekahealthcare.in (the same for every Medhaneeka game) |
 | Website | https://games.medhaneekahealthcare.in |
 | Privacy policy | https://medh-eng.github.io/Battle-master/privacy.html |
@@ -52,7 +52,7 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 > **MADE WITH CARE**
 > • Hand-made woodcut paintings for every card, battlefield and commander
 > • An original folk score of copper bells and hurdy-gurdy
-> • Plays fully offline: no account, no adverts, no tracking, no in-app purchases
+> • Plays offline, no account needed. Free, with adverts between battles; optional cosmetic purchases (No Ads, card backs) never change a battle
 > • Your march saves after every step, so you can stop at any moment
 >
 > Muster your march. Ring the Fifth Bell.
@@ -65,13 +65,51 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 | Section | Answer |
 | --- | --- |
 | Privacy policy | https://medh-eng.github.io/Battle-master/privacy.html |
-| Ads | **No**, the app contains no ads |
+| Ads | **Yes**, the app contains ads (Google AdMob: full-screen between battles, and an optional rewarded ad after a defeat) |
 | App access | All functionality is available without special access (no login) |
-| Content rating (IARC questionnaire) | Category: Game. Violence: **yes, fantasy/cartoon violence** (painted soldiers fight on cards; no blood, no gore, no realistic people harmed). Sexual content, language, drugs, alcohol, tobacco: no. Gambling or simulated gambling: **no** (no betting, no loot boxes, no purchases). User interaction, chat, sharing location or personal info: no. Expected result: about PEGI 7 / ESRB Everyone 10+ |
+| Content rating (IARC questionnaire) | Category: Game. Violence: **yes, fantasy/cartoon violence** (painted soldiers fight on cards; no blood, no gore, no realistic people harmed). Sexual content, language, drugs, alcohol, tobacco: no. Gambling or simulated gambling: **no** (no betting, no loot boxes, no random paid rewards). Digital purchases: **yes** (cosmetic, fixed contents; answer "Users can purchase digital goods"). User interaction, chat, sharing location or personal info: no. Expected result: about PEGI 7 / ESRB Everyone 10+ |
 | Target audience | **13 and over** (13–15, 16–17, 18+). Picking under-13 ages brings in the Families policy; the game would pass it, but it adds review steps |
 | News app | No |
-| Data safety | **No data collected, no data shared.** Data is not transmitted off the device (saves stay in local storage). Encryption in transit: not applicable. Deletion: users can erase everything in Settings → Fresh start, or by uninstalling |
+| Data safety | See **Data safety form** below (the Google Mobile Ads SDK collects data, so the answer is no longer "none") |
 | Government app / financial features / health | No / none / none |
+
+## Data safety form (with ads)
+
+Play counts what the Google Mobile Ads SDK collects as collected by the app. Google publishes the exact answers for AdMob; these follow it (check https://developers.google.com/admob/android/privacy/play-data-disclosure once more when filling the form, in case Google has changed them).
+
+| Question | Answer |
+| --- | --- |
+| Does the app collect or share any of the required user data types? | **Yes** |
+| Is all user data encrypted in transit? | **Yes** (the ads SDK uses HTTPS) |
+| Do you provide a way for users to request that their data is deleted? | **No** account data exists; say users can reset their advertising ID in Android settings and erase game data with Fresh start or by uninstalling |
+| **Location → Approximate location** | Collected **and** shared. Purposes: Advertising or marketing, Analytics, Fraud prevention, security and compliance. Not processed ephemerally. Not optional (required for ads) |
+| **App activity → App interactions** | Collected **and** shared. Same purposes |
+| **App info and performance → Crash logs, Diagnostics** | Collected **and** shared. Purposes: Analytics, Fraud prevention, security and compliance |
+| **Device or other IDs** | Collected **and** shared. Purposes: Advertising or marketing, Analytics, Fraud prevention, security and compliance |
+| Financial info → Purchase history | **Not declared**: purchases are handled entirely by Google Play Billing, which Google says does not need declaring |
+| Everything else (personal info, messages, photos, contacts, health, files…) | Not collected |
+
+**Advertising ID declaration** (App content → Advertising ID): **Yes**, the app uses an advertising ID, for **Advertising or marketing** (and Analytics). The `AD_ID` permission is in the manifest.
+
+## Earning setup: AdMob and in-app products (Pon, before the first production release)
+
+The app ships with Google's **test** ad ids, which show "Test Ad" banners and earn nothing. To earn:
+
+1. **AdMob** (admob.google.com, signed in with the Medhaneeka Google account): Apps → Add app → Android → "Is the app listed on a supported app store?" No (for now) → name *Battle Master* → note the **App ID** (`ca-app-pub-…~…`).
+2. In that app, create two **ad units**: *Interstitial* named `between_battles`, and *Rewarded* named `regroup` (reward: 1 "regroup"). Note both ids (`ca-app-pub-…/…`).
+3. **Privacy & messaging** → create a **European regulations (GDPR)** message for the app (Google's consent form). Without it, players in Europe get no ads. Publish it.
+4. Send Claude the App ID and the two ad unit ids. Claude puts them into `android/app/src/main/res/values/strings.xml` and `src/data/earn.json` and sets `testMode` to false. Never tap your own real ads: AdMob can ban the account. Add your phone as a test device in AdMob instead.
+5. After the app is live on Play: AdMob → App settings → link it to the Play listing, and set up **app-ads.txt** on games.medhaneekahealthcare.in (AdMob shows the one line to add).
+6. **Play Console → Monetize → Products → In-app products** (needs a payments profile for the organization). Create three **one-time, managed** products with these exact ids:
+
+| Product id | Name | Suggested price (India / US) |
+| --- | --- | --- |
+| `no_ads` | No Ads | ₹149 / $1.99 |
+| `card_backs` | Banners of the Marches | ₹99 / $1.49 |
+| `supporter` | Supporter's Bell | ₹299 / $3.99 |
+
+   Prices are yours to set; the game shows whatever Play charges in the player's currency. Products can only be created after an AAB containing the billing permission has been uploaded (an internal test is enough).
+7. Add your Google account under **Settings → License testing** so your test purchases are free.
 
 ## Upload checklist for Pon
 

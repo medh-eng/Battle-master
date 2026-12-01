@@ -29,6 +29,9 @@ import {
 import { runScenario } from './run/battle';
 import { drillScenario } from './run/drill';
 import { settingsScreen } from './game/scenes/settings';
+import { shopScreen } from './game/scenes/shop';
+import { betweenBattles, initEarn, rewardedAvailable, watchRewarded, wonBattle } from './game/earn';
+import { adRetry, canAdRetry } from './run/earn';
 
 /** a quiet "loading" line over the screen while something is fetched */
 async function loading<T>(p: Promise<T>): Promise<T> {
@@ -61,6 +64,8 @@ async function boot(): Promise<void> {
   document.getElementById('boot')?.remove();
   // every painting is small: load them all while the title is up, so camp and battle faces are ready
   const artReady = loadArt(CARD_ART);
+  // card back, and in the Android app: consent, adverts and restoring purchases (never blocks the title)
+  void initEarn();
 
   window.addEventListener('pointerdown', () => audio.unlock());
   // a sideways phone: the first press also goes full screen, hiding the address bar (once; ⛶ in battle toggles it)
@@ -82,8 +87,10 @@ async function boot(): Promise<void> {
       case 'route': stage.show(routeScreen(stage, s, go, title)); break;
       case 'camp': stage.show(campScreen(stage, s, save, () => { beginBattle(s); go(); }, title, () => manual(go))); break;
       case 'battle': fight(s); break;
-      case 'reward': stage.show(rewardScreen(stage, s, go)); break;
-      case 'lost': stage.show(lostScreen(stage, s, () => { retry(s); go(); }, () => endMarch(s))); break;
+      // spoils taken: an advert may play here (every few wins, never in the first march), then the road
+      case 'reward': stage.show(rewardScreen(stage, s, () => { save(); void betweenBattles().then(go); })); break;
+      case 'lost': stage.show(lostScreen(stage, s, () => { retry(s); go(); }, () => endMarch(s),
+        canAdRetry(s) && rewardedAvailable() ? () => void watchRewarded().then(ok => { if (ok) adRetry(s); go(); }) : undefined)); break;
       case 'won': endMarch(s); break;
     }
   };
@@ -93,6 +100,7 @@ async function boot(): Promise<void> {
     const sc = runScenario(s, (won, st) => {
       if (quick) { title(); return; }
       finishBattle(s, won, Math.max(0, st.players[0].hq.hp));
+      if (won) wonBattle();
       discover(s);
       go();
     });
@@ -164,6 +172,7 @@ async function boot(): Promise<void> {
       drill: () => drill(title),
       daily: daily_,
       settings: () => stage.show(settingsScreen(stage, title, () => { run = null; title(); })),
+      shop: () => stage.show(shopScreen(stage, title)),
       record: today.tries ? `${record} · Today's Daily March best: ${today.best}` : record
     }));
   };

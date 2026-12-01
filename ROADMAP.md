@@ -30,4 +30,6 @@
 ## Phase 4: Release
 - [x] Android app (Capacitor, com.medhaneeka.battlemaster, 29 Nov 2026)
 - [x] Store listing kit, Settings with credits, privacy policy (29 Nov 2026)
+- [x] Earning: ads between battles, rewarded regroup, cosmetic shop (1 Dec 2026)
+- [ ] Real AdMob ids and Play products (Pon)
 - [ ] Closed test with 12+ testers, then production on Google Play (Pon)

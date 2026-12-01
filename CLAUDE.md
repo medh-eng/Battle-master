@@ -23,6 +23,7 @@ Roguelike KARDS-style card game for Pon (owner, non-programmer; directs the work
 - The upload keystore is NOT in the repo. Pon holds it, and it lives in the four Actions secrets.
 - The phone's Back calls `window.__yuddhBack` → `pressBack` (ui/button.ts). Renaming a Pixi button in `BACK_LABELS` or an HTML button in `DOM_BACK` (Close, Cancel, Back, ◀ Previous, Title screen) breaks Back on that screen.
 - New localStorage keys must be added to `KEYS` in scenes/settings.ts so Fresh start erases them, and to the privacy policy if they hold anything new.
+- Earning (ads, shop): rules in `src/run/earn.ts`, ids in `src/data/earn.json`, native calls only in `src/game/earn.ts` (every call must be a no-op in a browser so tests and the web build never touch AdMob/Billing). Never add anything to the shop that changes a battle; never show an ad in the Ford Drill, the first march or right after a defeat. Changing ad or billing behaviour means updating `public/privacy.html` and the Data safety table in `store/STORE.md`.
 - Store texts and screenshots live in `store/`; refresh the screenshots when screens change (`tests/e2e/*.cjs` at 1920×1080, then caption them like the existing ones).
 
 ## Lessons

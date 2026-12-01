@@ -38,6 +38,9 @@
 - [x] Store listing kit in `store/` (texts, feature graphic, screenshots, Data safety and rating answers, checklist) (29 Nov)
 - [ ] Pon: add the four signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS=battlemaster, KEY_PASSWORD), run Actions → android, install the debug APK on a phone
 - [x] Contact email support@medhaneekahealthcare.in and website games.medhaneekahealthcare.in in the privacy policy, credits and store kit (29 Nov)
-- [ ] Pon: decide the earning model (ads between battles and/or cosmetic purchases); Claude then builds it and updates the privacy policy and Data safety answers
+- [x] Earning model built (1 Dec): AdMob ads between battles (every 2nd win, 3 min apart, not in the first march), optional rewarded regroup after the last second chance, Shop with No Ads / Banners of the Marches / Supporter's Bell, eight card backs (one earned by winning a march), Google consent form, privacy policy and Data safety answers rewritten
+- [ ] Pon: AdMob app + two ad units + GDPR message, then send Claude the ids (store/STORE.md → Earning setup); Claude switches off test mode
+- [ ] Pon: Play Console in-app products `no_ads`, `card_backs`, `supporter` (after the first AAB upload) and license testing
+- [ ] Pon: run Actions → android once and install the debug APK: it is the first build with the AdMob and Billing plugins (test ads should show after the 2nd win of your 2nd march)
 - [ ] Pon: Play Console: create the app, fill the listing from store/STORE.md, upload the AAB to an internal test, then production (organization account: D-U-N-S applied for)
 - [ ] Pon: Settings → Pages → Deploy from a branch → `gh-pages` (the deploy workflow publishes on every push to main)

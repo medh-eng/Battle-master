@@ -1,7 +1,7 @@
 {
   "name": "battle-master",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Battle Master: The Bell Marches — a roguelike KARDS-style card campaign",
   "type": "module",
   "scripts": {
@@ -13,8 +13,10 @@
     "assets": "node scripts/convert-assets.mjs"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
+    "@capgo/native-purchases": "^8.11.2",
     "@fontsource/alegreya": "^5.3.0",
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",

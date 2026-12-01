@@ -29,7 +29,7 @@ const NOTICE_KEY = 'bm.notice.v1';
 const noticeSeen = (): boolean => { try { return localStorage.getItem(NOTICE_KEY) === '1'; } catch { return true; } };
 const markNotice = (): void => { try { localStorage.setItem(NOTICE_KEY, '1'); } catch { /* private mode */ } };
 
-export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; drill(): void; settings(): void; daily(): void; record: string }
+export interface TitleGo { resume: (() => void) | null; march(): void; quick(): void; codex(): void; learn(): void; drill(): void; settings(): void; shop(): void; daily(): void; record: string }
 export function titleScene(stage: Stage, go: TitleGo): Scene {
   const s: Scene = new Container();
   const painting = Texture.from(battlefieldUrl('title'));
@@ -122,7 +122,9 @@ export function titleScene(stage: Stage, go: TitleGo): Scene {
     ab.position.set(ph ? W - 106 : W - 140, ph ? 40 : 56);
     const sb = makeButton('Settings', () => { if (chosen) return; chosen = true; go.settings(); }, { w: 190, ui: ph ? 0.85 : 1 });
     sb.position.set(ph ? 106 : 140, ph ? 40 : 56);
-    about.addChild(ab, sb);
+    const shb = makeButton('Shop', () => { if (chosen) return; chosen = true; go.shop(); }, { w: 150, ui: ph ? 0.85 : 1 });
+    shb.position.set(ph ? 286 : 330, ph ? 40 : 56);
+    about.addChild(ab, sb, shb);
     pool2.position.set(W / 2, ph ? 530 : 800); pool2.width = ph ? 1400 : 900; pool2.height = ph ? 400 : 640;
     note.style.fontSize = Math.round(20 * k); note.position.set(W / 2, H - (ph ? 34 : 40));
     specks.forEach(p => p.g.position.set(Math.random() * W, Math.random() * H));

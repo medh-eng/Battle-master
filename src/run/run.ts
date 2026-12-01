@@ -37,6 +37,8 @@ export interface RunState extends Army {
   entryHp: number;
   /** a Daily March: the day it belongs to (YYYY-MM-DD) */
   daily?: string;
+  /** regroups granted by the optional rewarded ad this march (src/run/earn.ts) */
+  adRetries?: number;
 }
 
 export const DATA = RUN;
@@ -249,7 +251,7 @@ export function chooseRoad(s: RunState, id: string): Result {
 export function beginBattle(s: RunState): void {
   s.phase = 'battle';
   s.entryHp = s.fort.hp;
-  s.battleSeed = rngFactory(s.seed * 31 + s.stop * 7919 + (RUN.retries - s.retries) * 104729)() * 1e9 | 0;
+  s.battleSeed = rngFactory(s.seed * 31 + s.stop * 7919 + (RUN.retries - s.retries) * 104729 + (s.adRetries ?? 0) * 15485863)() * 1e9 | 0;
 }
 
 /* ---------------- after a battle ---------------- */

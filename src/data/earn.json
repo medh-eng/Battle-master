@@ -1,0 +1,42 @@
+{
+  "_note": "How Battle Master earns: free to play, ads between battles, an optional rewarded ad, cosmetic purchases. Every number and id lives here. The ad unit ids below are Google's public TEST ids: replace them (and admob_app_id in android/app/src/main/res/values/strings.xml) with the real ones from AdMob before release, then set testMode to false.",
+  "ads": {
+    "testMode": true,
+    "interstitial": "ca-app-pub-3940256099942544/1033173712",
+    "rewarded": "ca-app-pub-3940256099942544/5224354917",
+    "interstitialEveryWins": 2,
+    "minSecondsBetween": 180,
+    "freeMarches": 1,
+    "rewardedRetriesPerMarch": 1
+  },
+  "products": [
+    {
+      "id": "no_ads",
+      "name": "No Ads",
+      "text": "No adverts between battles, ever. The optional regroup advert stays available if you want it.",
+      "grants": ["no_ads"]
+    },
+    {
+      "id": "card_backs",
+      "name": "Banners of the Marches",
+      "text": "Five card backs in the colours of the Marches. Looks only: no card or battle is changed.",
+      "grants": ["back_crimson", "back_night", "back_verdant", "back_ivory", "back_ember"]
+    },
+    {
+      "id": "supporter",
+      "name": "Supporter's Bell",
+      "text": "No Ads, all five Banners, and the Fifth Bell Gilt back. Thank you for keeping the bells ringing.",
+      "grants": ["no_ads", "back_crimson", "back_night", "back_verdant", "back_ivory", "back_ember", "back_gilt"]
+    }
+  ],
+  "backs": [
+    { "id": "back_indigo", "name": "Indigo Bell", "free": true, "cloth": ["#2c4466", "#101c2e"], "trim": "#c98a4a", "bell": ["#f0b77a", "#c97a3e", "#7a4220"], "ink": "#f0c48a" },
+    { "id": "back_victor", "name": "Victor's Copper", "unlock": "victory", "cloth": ["#5a3a1c", "#24150a"], "trim": "#e0a35a", "bell": ["#ffd9a0", "#e08a3e", "#8a4a1a"], "ink": "#ffd9a0" },
+    { "id": "back_crimson", "name": "Crimson Ford", "cloth": ["#6e1f22", "#2a0a0c"], "trim": "#d9b36a", "bell": ["#f6d79a", "#d0a050", "#7a5420"], "ink": "#f6d79a" },
+    { "id": "back_night", "name": "Night Watch", "cloth": ["#1c1f2e", "#05060c"], "trim": "#8fa6c8", "bell": ["#e6eef8", "#a8b8cc", "#4a5668"], "ink": "#cfdcef" },
+    { "id": "back_verdant", "name": "Verdant March", "cloth": ["#2d5a34", "#0e2412"], "trim": "#c9b26a", "bell": ["#f2e2a0", "#c9a84a", "#6a5420"], "ink": "#f2e2a0" },
+    { "id": "back_ivory", "name": "Ivory Keep", "cloth": ["#d9ccb0", "#8a7a5a"], "trim": "#5a3a1c", "bell": ["#b88a5a", "#7a4a22", "#3a2210"], "ink": "#3a2210" },
+    { "id": "back_ember", "name": "Ember Beacon", "cloth": ["#8a3a10", "#2a0e04"], "trim": "#ffb15a", "bell": ["#ffe08a", "#ff9a3a", "#9a3a0a"], "ink": "#ffe08a" },
+    { "id": "back_gilt", "name": "Fifth Bell Gilt", "cloth": ["#1a1408", "#000000"], "trim": "#ffd76a", "bell": ["#fff2b0", "#ffd24a", "#a87a10"], "ink": "#ffe9b0" }
+  ]
+}
