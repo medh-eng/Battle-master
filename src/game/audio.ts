@@ -183,11 +183,15 @@ class AudioEngine {
     }, secs * 1000 + 100);
   }
 
+  /** silence everything while a full-screen advert plays, and pick the music up again after */
+  hush(on: boolean): void { this.hushed = on; this.onVisibility(); }
+  private hushed = false;
+
   /** stop the music while the game is in the background (phones), and pick it up again on return */
   private onVisibility(): void {
     if (!this.ctx) return;
     const v = this.playing?.voices[this.playing.cur];
-    if (document.hidden) { v?.el.pause(); void this.ctx.suspend(); }
+    if (document.hidden || this.hushed) { v?.el.pause(); void this.ctx.suspend(); }
     else { void this.ctx.resume(); if (v && this.music) v.el.play().catch(() => { this.blocked = true; }); }
   }
 

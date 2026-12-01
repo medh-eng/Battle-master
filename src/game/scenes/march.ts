@@ -381,15 +381,16 @@ export function rewardScreen(stage: Stage, s: RunState, done: () => void): Scene
 }
 
 /* ---------------- 5. defeat, and the end of a march ---------------- */
-export function lostScreen(stage: Stage, s: RunState, again: () => void, end: () => void): Scene {
+export function lostScreen(stage: Stage, s: RunState, again: () => void, end: () => void, adAgain?: () => void): Scene {
   return domScene(stage, 'ui_defeat', 'music_defeat', root => {
     const n = currentNode(s)!;
     root.replaceChildren(h('div', { class: 'center' },
       h('h1', {}, 'Defeat'),
-      h('div', { class: 'story' }, `${RIVALS[n.rival].name} holds ${n.name}. ${s.retries > 0 ? 'Your march can regroup once and fight this duel again from the same starting point, with a fresh deal.' : 'There are no second chances left.'}`),
+      h('div', { class: 'story' }, `${RIVALS[n.rival].name} holds ${n.name}. ${s.retries > 0 ? 'Your march can regroup once and fight this duel again from the same starting point, with a fresh deal.' : adAgain ? 'There are no second chances left, but a bell-ringer can rally the march once more: watch a short advert to fight this duel again with a fresh deal.' : 'There are no second chances left.'}`),
       h('div', { class: 'row', style: 'margin-top:1em' },
         s.retries > 0 ? btn('Regroup and fight again', again, { big: true }) : null,
-        btn('End the march', end, { alt: s.retries > 0, big: s.retries <= 0 }))));
+        s.retries <= 0 && adAgain ? btn('▶ Watch an advert and regroup', adAgain, { big: true }) : null,
+        btn('End the march', end, { alt: s.retries > 0 || !!adAgain, big: s.retries <= 0 && !adAgain }))));
   });
 }
 

@@ -4,4 +4,8 @@
     <string name="title_activity_main">Battle Master</string>
     <string name="package_name">com.medhaneeka.battlemaster</string>
     <string name="custom_url_scheme">com.medhaneeka.battlemaster</string>
+    <!-- AdMob APPLICATION id. This is Google's public TEST id: replace it with the app id from
+         AdMob (Apps → Battle Master → App settings) before release, and set ads.testMode to
+         false and the real ad unit ids in src/data/earn.json. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

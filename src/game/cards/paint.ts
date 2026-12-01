@@ -379,39 +379,56 @@ export function cardFace(id: string, upgrade = 0, cost?: number): Texture {
 }
 
 /* ============================================================ card back */
-let backTex: Texture | null = null;
-export function cardBack(): Texture {
-  if (backTex) return backTex;
+/** the colours of a card back (src/data/earn.json "backs"; the shop sells the others) */
+export interface BackStyle { id: string; cloth: string[]; trim: string; bell: string[]; ink: string }
+const INDIGO: BackStyle = { id: 'back_indigo', cloth: ['#2c4466', '#101c2e'], trim: '#c98a4a', bell: ['#f0b77a', '#c97a3e', '#7a4220'], ink: '#f0c48a' };
+let backStyle: BackStyle = INDIGO;
+const backCache = new Map<string, Texture>();
+const backUrls = new Map<string, string>();
+/** choose the card back every face-down card uses from now on */
+export function setCardBack(st: BackStyle): void { backStyle = st; }
+
+function paintBack(st: BackStyle): HTMLCanvasElement {
   const W = FACE_W, H = FACE_H;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d')!;
   roundRect(g, 0, 0, W, H, 26);
   const bg = g.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#2c4466'); bg.addColorStop(1, '#101c2e');
+  bg.addColorStop(0, st.cloth[0]); bg.addColorStop(1, st.cloth[1]);
   g.fillStyle = bg; g.fill();
-  g.lineWidth = 6; g.strokeStyle = '#c98a4a'; g.stroke();
+  g.lineWidth = 6; g.strokeStyle = st.trim; g.stroke();
   roundRect(g, 22, 22, W - 44, H - 44, 16); g.lineWidth = 2; g.stroke();
-  // indigo cloth weave
+  // cloth weave
   g.save(); roundRect(g, 22, 22, W - 44, H - 44, 16); g.clip();
   g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 2;
   for (let k = 0; k < W + H; k += 12) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k - H, H); g.stroke(); g.beginPath(); g.moveTo(k - H, 0); g.lineTo(k, H); g.stroke(); }
   g.restore();
-  // the copper bell of the Marches
+  // the bell of the Marches
   g.translate(W / 2, H / 2 - 20);
-  g.beginPath(); g.arc(0, 0, 150, 0, Math.PI * 2); g.lineWidth = 6; g.strokeStyle = 'rgba(201,138,74,0.9)'; g.stroke();
+  g.beginPath(); g.arc(0, 0, 150, 0, Math.PI * 2); g.lineWidth = 6; g.strokeStyle = st.trim; g.globalAlpha = 0.9; g.stroke(); g.globalAlpha = 1;
   const cu = g.createLinearGradient(-90, -110, 90, 110);
-  cu.addColorStop(0, '#f0b77a'); cu.addColorStop(0.5, '#c97a3e'); cu.addColorStop(1, '#7a4220');
+  cu.addColorStop(0, st.bell[0]); cu.addColorStop(0.5, st.bell[1]); cu.addColorStop(1, st.bell[2]);
   g.beginPath();
   g.moveTo(0, -105); g.bezierCurveTo(55, -105, 62, -40, 66, 10); g.bezierCurveTo(70, 50, 95, 70, 100, 80);
   g.lineTo(-100, 80); g.bezierCurveTo(-95, 70, -70, 50, -66, 10); g.bezierCurveTo(-62, -40, -55, -105, 0, -105); g.closePath();
   g.fillStyle = cu; g.fill(); g.lineWidth = 5; g.strokeStyle = '#3a2210'; g.stroke();
-  g.beginPath(); g.arc(0, 98, 18, 0, Math.PI * 2); g.fillStyle = '#c97a3e'; g.fill(); g.stroke();
+  g.beginPath(); g.arc(0, 98, 18, 0, Math.PI * 2); g.fillStyle = st.bell[1]; g.fill(); g.stroke();
   g.beginPath(); g.arc(0, -118, 16, 0, Math.PI * 2); g.lineWidth = 7; g.stroke();
-  g.fillStyle = '#f0c48a'; g.font = `700 54px ${TITLE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = st.ink; g.font = `700 54px ${TITLE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('BATTLE MASTER', 0, 240);
-  backTex = Texture.from(cv);
-  return backTex;
+  return cv;
+}
+export function cardBack(): Texture {
+  let t = backCache.get(backStyle.id);
+  if (!t) { t = Texture.from(paintBack(backStyle)); backCache.set(backStyle.id, t); }
+  return t;
+}
+/** a back as an image URL, for the shop's previews */
+export function cardBackUrl(st: BackStyle): string {
+  let u = backUrls.get(st.id);
+  if (!u) { u = paintBack(st).toDataURL('image/png'); backUrls.set(st.id, u); }
+  return u;
 }
 
 /* ============================================================ board token */

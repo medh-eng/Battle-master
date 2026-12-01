@@ -6,6 +6,7 @@
 import { audio } from '../audio';
 import type { Scene, Stage } from '../stage';
 import { btn, domScene, h } from './march';
+import { applyBack, native, privacyChoicesNeeded, restorePurchases, showPrivacyChoices } from '../earn';
 
 export const PUBLISHER = 'Medhaneeka Games';
 export const COMPANY = 'Medhaneeka Healthcare Private Limited';
@@ -23,7 +24,7 @@ const CSS = `
 `;
 
 /** every key this game keeps on the device (a fresh start removes them all) */
-const KEYS = ['bm.run.v1', 'bm.run.v1.bak', 'bm.meta.v1', 'bm.notice.v1', 'bm.daily.v1', 'yuddh.knowcard.v1'];
+const KEYS = ['bm.run.v1', 'bm.run.v1.bak', 'bm.meta.v1', 'bm.notice.v1', 'bm.daily.v1', 'yuddh.knowcard.v1', 'bm.wallet.v1'];
 
 export function settingsScreen(stage: Stage, back: () => void, freshStart: () => void): Scene {
   let confirm = false;
@@ -38,14 +39,17 @@ export function settingsScreen(stage: Stage, back: () => void, freshStart: () =>
           toggle('Music', audio.music, () => audio.toggleMusic(), 'Copper bells and hurdy-gurdy, behind every screen.'),
           toggle('Sound effects', audio.sfx, () => audio.toggleSfx(), 'Blows, bells, horns and the turn bell.'),
           h('div', { class: 'opt' },
-            h('div', {}, h('b', {}, 'Fresh start'), h('div', { class: 'small' }, confirm ? 'Your march in progress, your record and your Codex will be erased from this device. This cannot be undone.' : 'Erase the march in progress, your record and your Codex.')),
+            h('div', {}, h('b', {}, 'Fresh start'), h('div', { class: 'small' }, confirm ? 'Your march in progress, your record and your Codex will be erased from this device. This cannot be undone. Purchases stay yours: Google Play restores them.' : 'Erase the march in progress, your record and your Codex.')),
             confirm
-              ? h('div', { class: 'row' }, btn('Erase everything', () => { KEYS.forEach(k => { try { localStorage.removeItem(k); } catch { /* blocked */ } }); freshStart(); }), btn('Keep it', () => { confirm = false; draw(); }, { alt: true }))
+              ? h('div', { class: 'row' }, btn('Erase everything', () => { KEYS.forEach(k => { try { localStorage.removeItem(k); } catch { /* blocked */ } }); applyBack(); void restorePurchases(true); freshStart(); }), btn('Keep it', () => { confirm = false; draw(); }, { alt: true }))
               : btn('Fresh start…', () => { confirm = true; draw(); }, { alt: true }))),
         h('h2', {}, 'Privacy'),
         h('div', { class: 'panel story' },
-          'Battle Master collects nothing. There are no accounts, no adverts, no analytics and no internet connection: your marches, record and settings are kept only on this device, and a fresh start erases them. ',
-          h('a', { href: PRIVACY_URL, target: '_blank', rel: 'noopener', style: 'color:#ffd76a' }, 'Full privacy policy')),
+          native
+            ? 'Battle Master has no accounts and no analytics of its own: your marches, record and settings are kept only on this device, and a fresh start erases them. The Android app shows adverts from Google AdMob between battles, and Google may use your device\'s advertising ID for them (personalised only where you allow it). Purchases go through Google Play. '
+            : 'Battle Master collects nothing here: no accounts, no adverts, no analytics. Your marches, record and settings are kept only in this browser, and a fresh start erases them. ',
+          h('a', { href: PRIVACY_URL, target: '_blank', rel: 'noopener', style: 'color:#ffd76a' }, 'Full privacy policy'),
+          privacyChoicesNeeded() ? h('div', { style: 'margin-top:.6em' }, btn('Privacy choices (adverts)', () => void showPrivacyChoices(), { alt: true })) : null),
         h('h2', {}, 'Credits'),
         h('div', { class: 'panel story credits' },
           h('p', {}, h('b', {}, 'Battle Master: The Bell Marches'), ` · version ${__APP_VERSION__}`),
@@ -57,7 +61,7 @@ export function settingsScreen(stage: Stage, back: () => void, freshStart: () =>
           h('p', {}, h('b', {}, 'Music: '), 'composed for this game with Google Gemini (Lyria) and original scores.'),
           h('p', {}, h('b', {}, 'Sound effects: '), 'Pixabay (Pixabay Content License).'),
           h('p', {}, h('b', {}, 'Typefaces: '), 'Cinzel, Alegreya, Alegreya Sans and Cormorant Garamond (SIL Open Font License).'),
-          h('p', {}, h('b', {}, 'Built with: '), 'PixiJS (MIT), GSAP, Capacitor (MIT), Vite (MIT).'),
+          h('p', {}, h('b', {}, 'Built with: '), 'PixiJS (MIT), GSAP, Capacitor (MIT), Vite (MIT), Capacitor AdMob (MIT), Capgo Native Purchases (MPL-2.0).'),
           h('p', { class: 'small' }, `© 2026 ${COMPANY}. All rights reserved.`))));
     };
     draw();
