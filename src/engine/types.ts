@@ -160,6 +160,8 @@ export interface GameState {
   front: { owner: PlayerIndex | null; units: Unit[] };
   players: [Player, Player];
   aiLevel: AiLevel;
+  /** Battle Master: the share of turns (0..1) a 'normal'/'hard' AI plans with the search AI instead (elite and final stops) */
+  searchShare?: number;
   objective: Objective;
   scenarioId: string | null;
   scenarioName: string | null;
@@ -213,6 +215,7 @@ export interface NewGameOptions {
   enemy: SideConfig;
   preset?: Preset;
   aiLevel?: AiLevel;
+  searchShare?: number;
   objective?: Objective;
   scenarioId?: string | null;
   scenarioName?: string | null;

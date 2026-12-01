@@ -52,7 +52,7 @@ src/run/        run.ts (the march), battle.ts (stop → Scenario), drill.ts (the
 src/game/       Pixi renderer: stage, theme, audio, scenes (title, battle, march), cards (painter, views), ui
 src/assets/     card-art.json, battlefields.json, sfx.json (written by npm run assets), manifest.ts (loading, fallbacks)
 scripts/        convert-assets.mjs (masters → WebP/MP3), compose.py (original music)
-tests/          engine.test.ts, run.test.ts, balance.test.ts, drill.test.ts, daily.test.ts, earn.test.ts; e2e/march.cjs, e2e/drill.cjs, e2e/screens.cjs (scripted browser playtests)
+tests/          engine.test.ts, run.test.ts, balance.test.ts, drill.test.ts, daily.test.ts, earn.test.ts, content.test.ts; e2e/march.cjs, e2e/drill.cjs, e2e/screens.cjs (scripted browser playtests)
 android/        the Google Play app (Capacitor); never built here (no Android SDK in the sandbox), only by the android workflow
 resources/      icon and splash masters for @capacitor/assets
 store/          Play Store listing kit

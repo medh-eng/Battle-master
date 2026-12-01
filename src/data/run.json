@@ -282,6 +282,27 @@
    "text": "Add Ring the Bell to your deck.",
    "value": 3,
    "weight": 1
+  },
+  {
+   "id": "card:t_crossbow",
+   "label": "Crossbow Bolt",
+   "text": "Add Crossbow Bolt to your deck.",
+   "value": 2,
+   "weight": 2
+  },
+  {
+   "id": "card:t_rockfall",
+   "label": "Rockfall",
+   "text": "Add Rockfall to your deck.",
+   "value": 2,
+   "weight": 2
+  },
+  {
+   "id": "card:t_rally",
+   "label": "Rally the Banners",
+   "text": "Add Rally the Banners to your deck.",
+   "value": 3,
+   "weight": 1
   }
  ],
  "route": [
@@ -339,6 +360,14 @@
     "battlefield": "anvil_court",
     "weather": "sharad",
     "kind": "elite"
+   },
+   {
+    "id": "salt_barracks",
+    "name": "Salt Road Barracks",
+    "rival": "harrow",
+    "battlefield": "salt_barracks",
+    "weather": "hemanta",
+    "kind": "elite"
    }
   ],
   [
@@ -366,6 +395,14 @@
     "rival": "silas",
     "battlefield": "crown_approach",
     "weather": "hemanta",
+    "kind": "elite"
+   },
+   {
+    "id": "burnt_mill",
+    "name": "The Burnt Mill",
+    "rival": "ysolde",
+    "battlefield": "burnt_mill",
+    "weather": "varsha",
     "kind": "elite"
    }
   ],
@@ -396,7 +433,10 @@
     "sword"
    ],
    "fort": 0.15,
-   "intro": "Nera carries letters across every ford in the Marches. She holds her riders back for the last muster, then floods the far bank."
+   "intro": "Nera carries letters across every ford in the Marches. She holds her riders back for the last muster, then floods the far bank.",
+   "tactics": [
+    "t_volley"
+   ]
   },
   "sella": {
    "name": "Sella Yew",
@@ -408,7 +448,11 @@
    ],
    "fort": 0.3,
    "hybrid": "spear+bow",
-   "intro": "Sella keeps a plain lead in front of her best archers. Break the lead and the bows are bare."
+   "intro": "Sella keeps a plain lead in front of her best archers. Break the lead and the bows are bare.",
+   "tactics": [
+    "t_caltrops",
+    "t_war_horn"
+   ]
   },
   "brann": {
    "name": "Brann Holt",
@@ -419,7 +463,12 @@
     "spear"
    ],
    "fort": 0.35,
-   "intro": "Brann's smiths rivet armour onto anyone who will stand still. His guards are slow, and very hard to kill."
+   "intro": "Brann's smiths rivet armour onto anyone who will stand still. His guards are slow, and very hard to kill.",
+   "tactics": [
+    "t_war_horn",
+    "t_mend"
+   ],
+   "style": "drill"
   },
   "tamsin": {
    "name": "Tamsin Reed",
@@ -431,7 +480,11 @@
    ],
    "fort": 0.1,
    "hybrid": "bow+rider",
-   "intro": "Tamsin charges a toll in silver or in blood. Her horse archers have never paid one."
+   "intro": "Tamsin charges a toll in silver or in blood. Her horse archers have never paid one.",
+   "tactics": [
+    "t_caltrops",
+    "t_volley"
+   ]
   },
   "odo": {
    "name": "Odo Marl",
@@ -443,7 +496,11 @@
    ],
    "fort": 0.25,
    "hybrid": "spear+rider",
-   "intro": "Odo pays his pikemen in copper and his lancers in gold. Both earn it."
+   "intro": "Odo pays his pikemen in copper and his lancers in gold. Both earn it.",
+   "tactics": [
+    "t_war_horn",
+    "t_crossbow"
+   ]
   },
   "anvil": {
    "name": "The Anvil Warden",
@@ -454,7 +511,11 @@
     "bow"
    ],
    "fort": 0.55,
-   "intro": "Behind stone walls and an iron gate, the Warden waits for you to break yourself on them."
+   "intro": "Behind stone walls and an iron gate, the Warden waits for you to break yourself on them.",
+   "tactics": [
+    "t_mend",
+    "t_rockfall"
+   ]
   },
   "kestrel": {
    "name": "Kestrel",
@@ -466,7 +527,12 @@
    ],
    "fort": 0.15,
    "hybrid": "sword+rider",
-   "intro": "Kestrel has knights where others have farmhands. Every charge is meant to end the duel."
+   "intro": "Kestrel has knights where others have farmhands. Every charge is meant to end the duel.",
+   "tactics": [
+    "t_war_horn",
+    "t_volley"
+   ],
+   "style": "swarm"
   },
   "amber": {
    "name": "The Amber Regent",
@@ -478,7 +544,11 @@
    ],
    "fort": 0.5,
    "hybrid": "sword+bow",
-   "intro": "Towers line the Amber Pass. The Regent's rangers vanish into the smoke between them."
+   "intro": "Towers line the Amber Pass. The Regent's rangers vanish into the smoke between them.",
+   "tactics": [
+    "t_fire_pots",
+    "t_crossbow"
+   ]
   },
   "silas": {
    "name": "Silas Crane",
@@ -490,7 +560,11 @@
    ],
    "fort": 0.35,
    "hybrid": "sword+rider",
-   "intro": "The Marshal was sent to stop you reaching the Bell. He brought the Crown's best."
+   "intro": "The Marshal was sent to stop you reaching the Bell. He brought the Crown's best.",
+   "tactics": [
+    "t_rally",
+    "t_war_horn"
+   ]
   },
   "orra": {
    "name": "Keeper Orra",
@@ -502,7 +576,44 @@
    ],
    "fort": 0.4,
    "hybrid": "spear+bow",
-   "intro": "A dented copper bell hangs at Orra's belt. Her guard standard tells you what she fields. When she rings it, you will know what she intends."
+   "intro": "A dented copper bell hangs at Orra's belt. Her guard standard tells you what she fields. When she rings it, you will know what she intends.",
+   "tactics": [
+    "t_war_horn",
+    "t_bell"
+   ]
+  },
+  "harrow": {
+   "name": "Harrow Vane",
+   "title": "Drillmaster of the Salt Road",
+   "hero": "spear3",
+   "families": [
+    "spear",
+    "bow"
+   ],
+   "fort": 0.3,
+   "style": "drill",
+   "tactics": [
+    "t_rally",
+    "t_crossbow"
+   ],
+   "intro": "Harrow Vane has drilled the same pikemen for twenty years. Every one of them carries three stars and a grudge."
+  },
+  "ysolde": {
+   "name": "Ysolde Marrow",
+   "title": "Mistress of the Burnt Mill",
+   "hero": "h_lancer",
+   "families": [
+    "rider",
+    "spear"
+   ],
+   "fort": 0.2,
+   "style": "swarm",
+   "tactics": [
+    "t_war_horn",
+    "t_fire_pots"
+   ],
+   "intro": "Ysolde burned her own mill rather than pay the Crown's toll. Now she rides out with every hand that would follow her.",
+   "hybrid": "spear+rider"
   }
  },
  "drill": {
@@ -559,5 +670,22 @@
   "enemySupport": [
    "f_palisade"
   ]
+ },
+ "_rivalTactics": "A rival adds one bonus tactic per win, like the player's spoils: first its commander's own 'tactics' list, then the rest of rivalTactics in a seeded order. 'style': steady (default: forms, then stars), drill (stars before forms), swarm (a third family early).",
+ "rivalTactics": [
+  "t_volley",
+  "t_war_horn",
+  "t_fire_pots",
+  "t_caltrops",
+  "t_mend",
+  "t_bell",
+  "t_crossbow",
+  "t_rockfall",
+  "t_rally"
+ ],
+ "_ai": "The share of a rival's turns planned by the search AI (the Veteran's brain) at elite stops and the final; duels use none. Measured 1 Dec 2026 against the 'hard' AI at late stops: 0.25 adds about 6 points to the rival's win rate, 0.5 about 13, 1.0 (Veteran) about 32. The Veteran setting in battle overrides this with the full search AI.",
+ "ai": {
+  "elite": 0.25,
+  "final": 0.5
  }
 }

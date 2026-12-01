@@ -30,4 +30,6 @@ Roguelike KARDS-style card game for Pon (owner, non-programmer; directs the work
 - Deck-out decides long games: anything that shrinks a deck (fusion) must refill it.
 - A balance sweep must pair everyone with everyone; fixed pairings produce convincing nonsense.
 - The coach in battle.ts serves the Ford Drill (`src/run/drill.ts`): its steps name cards from the fixed deal, so change `run.json` `drill` and the STEPS together, then run tests/drill.test.ts and tests/e2e/drill.cjs.
+- `GameState.searchShare` makes a normal/hard AI plan some turns with the search AI. The search's own clones must have it at 0 (`cloneState` in search.ts), or the look-ahead recurses and a battle never ends.
+- New rivals, tactics or battlefields can borrow paintings until theirs arrive: `BORROW` in cards/paint.ts, `BORROW_FIELD` in assets/manifest.ts.
 - Yuddh leftovers still in the tree but unused by the menus: `src/engine/duel.ts`, `src/game/net/link.ts`, `Scenario.duel/online`. They compile; leave them until a duel mode needs them.

@@ -10,7 +10,7 @@ Design pillars:
 1. **Feels like Yuddh in battle** (same engine, same drag-and-strike board, same feedback), so the battle is already proven fun.
 2. **Every camp is a real choice**: an army upgrade, a fort upgrade or saving up, with the next rival's army visible before you spend.
 3. **Equal rivals**: no stat cheating; difficulty comes from composition, fort, ground and the AI level.
-4. **Replay**: forks, seeded rewards, ten commanders, six hybrids, two fort branches and a Codex to fill.
+4. **Replay**: forks, seeded rewards, twelve commanders, six hybrids, two fort branches and a Codex to fill.
 
 ## The battle (Yuddh rules, ruleset `'yuddh'`, Dharma off)
 
@@ -90,6 +90,14 @@ The first new march runs Field Manual → Ford Drill → muster (`Meta.drill`, o
 - **Privacy:** the game itself collects nothing; saves stay in local storage (since 1 Dec the Android app carries Google AdMob and Play Billing: see Earning). `public/privacy.html` is the public policy (served by gh-pages and bundled in the app). Settings → Fresh start erases every key.
 - **Settings & About** (title → Settings): music and sound toggles, fresh start (with confirmation), privacy note, credits, version.
 - **Store kit:** `store/STORE.md` (title, short and full descriptions, category, release notes, App content and Data safety answers, Pon's checklist), `store/icon-512.png`, `store/feature-graphic-1024x500.png`, `store/screenshots/` (eight captioned 1920×1080).
+
+## More commanders, tactics, a sharper elite AI (1 Dec 2026)
+
+- **Two new elite commanders**, each a fork of an existing elite stop: **Harrow Vane**, Drillmaster of the Salt Road (stop 4, against the Anvil Warden; spear + bow, `drill`), and **Ysolde Marrow**, Mistress of the Burnt Mill (stop 6, against Silas Crane; rider + spear, `swarm`, fuses the Lancer). Their battlefields and portraits borrow Rivet Yard / River Toll and their signature card until art batch 04 (`art/PROMPTS-BATCH-04.md`) is painted.
+- **Commander styles** (`style` in run.json): *steady* (default: forms, then stars), *drill* (stars before forms: Brann, Harrow), *swarm* (a third family early: Kestrel, Ysolde). Every commander also has two **signature tactics** (`tactics`) that come first among its one-per-win bonus tactics; the rest come from `rivalTactics` in a seeded order.
+- **Three new tactics**, all spoils of war and rival bonus tactics: **Crossbow Bolt** (3: 4 damage to an enemy unit), **Rockfall** (3: 1 damage to every enemy unit; the AI values it by crowd size and kills), **Rally the Banners** (3, epic: heal every friendly unit 2, +1 attack). They borrow the Pavise Crossbow, Stone Wall and War Horn paintings for now.
+- **Elite AI:** an elite rival plans 25% of its turns with the search AI and the final rival 50% (`ai` in run.json; `GameState.searchShare`). Duels are unchanged. The share draw is a pure hash of seed and turn, so resumes replay it. Measured against the hard AI at late stops: +6 points at 0.25, +13 at 0.5, +32 for full search (the Veteran setting, which still overrides everything). Note: the "hard" AI is no stronger than "normal" in these armies (both ~56–60% for the second seat), so the old elite "hard" level alone did nothing.
+- **Balance after the change** (2016 games, everyone against everyone, every stop): first seat 46%, commanders 40–61% (Sella 40, Anvil 41, Orra 42 … Tamsin 58, Silas 61). Tuning taken: Orra's own tactics War Horn + Ring the Bell, Sella's Caltrops + War Horn, Ysolde fuses spear+rider.
 
 ## Earning: ads and cosmetics (1 Dec 2026)
 
