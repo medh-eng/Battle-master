@@ -33,6 +33,8 @@ export function runBattleGame(s: RunState, rv: RivalArmy, seed: number): GameSta
     enemy: { empire: 'neutral', deck: deckOf(rv), hq: rv.fort.maxHp, hqHp: rv.fort.hp, hqThorns: thornsOf(rv), faction: r.name, capital: `${r.name}'s fort` },
     preset: { playerSupport: structuresOf(s), enemySupport: structuresOf(rv) },
     aiLevel: node.kind === 'duel' ? 'normal' : 'hard',
+    // elite and final commanders plan some turns with the search AI (run.json "ai")
+    searchShare: node.kind === 'elite' ? DATA.ai.elite : node.kind === 'final' ? DATA.ai.final : 0,
     objective: { type: 'destroy' },
     scenarioId: `bm_${node.id}`,
     scenarioName: node.name,

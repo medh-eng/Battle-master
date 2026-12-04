@@ -1153,10 +1153,10 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
         case 'order': {
           if (e.owner === 1) await enemyReveal(e.cardId, null);
           const tacticSound: Record<string, Parameters<typeof audio.play>[0]> = {
-            t_bell: 'greatBell', t_war_horn: 'horn', t_volley: 'volley', t_fire_pots: 'firePots', t_caltrops: 'caltrops', t_mend: 'build', t_stitch: 'build'
+            t_bell: 'greatBell', t_war_horn: 'horn', t_volley: 'volley', t_fire_pots: 'firePots', t_caltrops: 'caltrops', t_mend: 'build', t_stitch: 'build', t_crossbow: 'crossbow', t_rockfall: 'wallBreak', t_rally: 'horn'
           };
           audio.play(tacticSound[baseId(e.cardId)] ?? 'coin');
-          if (e.cardId === 't_fire_pots' || e.cardId === 't_volley') shake(8);
+          if (e.cardId === 't_fire_pots' || e.cardId === 't_volley' || e.cardId === 't_rockfall' || e.cardId === 't_crossbow') shake(8);
           break;
         }
         case 'yantraSet':

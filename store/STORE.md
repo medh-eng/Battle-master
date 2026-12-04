@@ -28,7 +28,7 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 ### Full description (max 4000)
 > **Seven duels. One road. Every rival is your equal.**
 >
-> Battle Master: The Bell Marches is a roguelike card strategy game. Lead a wagon-fort march along the forking road to Fifth Bell, duel ten rival commanders on a three-line battlefield, and build your army between battles.
+> Battle Master: The Bell Marches is a roguelike card strategy game. Lead a wagon-fort march along the forking road to Fifth Bell, duel twelve rival commanders on a three-line battlefield, and build your army between battles.
 >
 > **COMMAND THE FIELD**
 > Deploy regiments to your Support Line, push them onto the Front Line, and break the enemy Fort. Swordsmen hold, spears punish charges, Swift riders strike the turn they arrive, and archers shoot from the back. Guard walls must fall before the Fort can be struck. Wounded units may break and flee; veterans earn ranks.
@@ -58,7 +58,7 @@ Everything Google Play asks for, ready to paste. Images are in this folder:
 > Muster your march. Ring the Fifth Bell.
 
 ### Release notes for version 1.0
-> The first release of Battle Master: The Bell Marches: a seven-duel roguelike march with ten commanders, 46 cards, camp upgrades, the Daily March, the Field Manual and the coached Ford Drill.
+> The first release of Battle Master: The Bell Marches: a seven-duel roguelike march with twelve commanders, 49 cards, camp upgrades, the Daily March, the Field Manual and the coached Ford Drill.
 
 ## App content answers (Play Console → Policy → App content)
 

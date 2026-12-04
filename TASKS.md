@@ -31,8 +31,13 @@
 - [x] Camp: before/after reveal when training, evolving or fusing, with stat changes and deck count (29 Nov)
 - [x] Rival preview: the rival's regiments and structures as card faces at camp (29 Nov)
 - [x] Daily March: one seed per day for everyone, score and today's best (29 Nov)
-- [ ] More rival archetypes and tactics; maybe component tokens (Armour, Spikes, Bowcraft) as rewards that unlock extra structure branches
-- [ ] Veteran (search AI) tuning for elite stops; measure win rates with a scripted human-like policy
+- [x] Commander styles (steady / drill / swarm) and two signature tactics each; two new elite commanders, Harrow Vane and Ysolde Marrow, as forks at stops 4 and 6 (1 Dec)
+- [x] Three new tactics: Crossbow Bolt, Rockfall, Rally the Banners (spoils and rival bonus tactics) (1 Dec)
+- [x] Elite AI: elites plan 25% of turns with the search AI, the final 50%; measured against the hard AI (1 Dec)
+- [x] Art batch 04 (`art/PROMPTS-BATCH-04.md`): 3 tactics, 2 portraits, 2 battlefields painted (PR #13) and wired (4 Dec 2026)
+- [x] PR #12 (commanders, tactics, elite AI) had merged into `feat/earning` after #11 reached main, so it never reached main; brought to main with batch 04 (4 Dec 2026)
+- [ ] Pon: play an elite stop and the final; say if they feel too hard or too soft (`ai.elite` / `ai.final` in run.json)
+- [ ] Maybe: component tokens (Armour, Spikes, Bowcraft) as rewards that unlock extra structure branches; make the "hard" AI actually stronger than "normal"
 - [x] Android app: com.medhaneeka.battlemaster, icons, splash, Back button, signed AAB workflow (29 Nov)
 - [x] Settings & About (sound, fresh start, credits, privacy note, version); public privacy policy page (29 Nov)
 - [x] Store listing kit in `store/` (texts, feature graphic, screenshots, Data safety and rating answers, checklist) (29 Nov)

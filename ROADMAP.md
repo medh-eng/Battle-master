@@ -24,8 +24,10 @@
 
 ## Phase 3: Replay
 - [x] Daily March (29 Nov 2026)
-- [ ] More commanders, tactics and structure branches
-- [ ] Veteran AI tuning
+- [x] Commander styles, two new elite commanders, three tactics (1 Dec 2026)
+- [x] Elite and final AI planned partly by the search AI (1 Dec 2026)
+- [x] Art batch 04 for the new commanders and tactics (painted, wired 4 Dec 2026)
+- [ ] Structure branches (component tokens)
 
 ## Phase 4: Release
 - [x] Android app (Capacitor, com.medhaneeka.battlemaster, 29 Nov 2026)

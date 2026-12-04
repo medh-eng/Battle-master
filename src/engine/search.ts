@@ -30,6 +30,7 @@ export function cloneState(st: GameState, salt = 0): GameState {
   const { rng: _rng, log: _log, events: _events, ...rest } = st;
   const c = JSON.parse(JSON.stringify(rest)) as GameState;
   c.log = []; c.events = [];
+  c.searchShare = 0;   // the search's own look-ahead plays plain turns (no search inside the search)
   c.rng = rngFactory(((st.seed ^ Math.imul(st.turn, 7919) ^ Math.imul(st.nextUid, 104729) ^ Math.imul(salt + 1, 2654435761)) >>> 0) || 1);
   return c;
 }

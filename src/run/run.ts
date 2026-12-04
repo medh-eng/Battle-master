@@ -45,7 +45,9 @@ export const DATA = RUN;
 export const FAMILIES = RUN.families as Family[];
 export const FORMS = RUN.forms as Record<string, string[]>;
 export const ROUTE = RUN.route as RouteNode[][];
-export const RIVALS = RUN.rivals as Record<string, { name: string; title: string; hero: string; families: Family[]; fort: number; hybrid?: string; intro: string }>;
+/** a commander's taste in spending: steady (forms, then stars), drill (stars before forms), swarm (a third family early) */
+export type RivalStyle = 'steady' | 'drill' | 'swarm';
+export const RIVALS = RUN.rivals as Record<string, { name: string; title: string; hero: string; families: Family[]; fort: number; hybrid?: string; intro: string; style?: RivalStyle; tactics?: string[] }>;
 export const GATES = RUN.fort.gates;
 type Upgrade = { to: string; cost: number };
 const UPGRADES = RUN.fort.upgrades as Record<string, Upgrade[]>;
@@ -364,6 +366,8 @@ export function rivalArmy(s: RunState, node: RouteNode): RivalArmy {
     // a second family as soon as it can, then its hybrid, then forms, then stars
     const second = rv.families.find(f => !a.regiments.some(r => familiesOf(r).includes(f)));
     if (second) done = act(recruit(st, second));
+    // a swarm commander fields a third family next, while it is cheap
+    if (!done && rv.style === 'swarm') { const third = FAMILIES.find(f => !a.regiments.some(r => familiesOf(r).includes(f))); if (third) done = act(recruit(st, third)); }
     if (!done && rv.hybrid) {
       const [fa, fb] = rv.hybrid.split('+');
       const ra = a.regiments.find(r => familyOf(r) === fa), rb = a.regiments.find(r => familyOf(r) === fb);
@@ -372,6 +376,8 @@ export function rivalArmy(s: RunState, node: RouteNode): RivalArmy {
     }
     if (!done) {
       const order = a.regiments.filter(r => !isLevy(r)).sort((x, y) => (cardOf(x).form ?? 1) - (cardOf(y).form ?? 1));
+      // a drillmaster trains stars first and evolves later
+      if (rv.style === 'drill') for (const r of order) { if (!done) done = act(train(st, r.uid)); }
       for (const r of order) { if (!done && (cardOf(r).form ?? 1) < 3) done = act(evolve(st, r.uid)); }
       for (const r of order) { if (!done) done = act(train(st, r.uid)); }
       for (const r of order) { if (!done) done = act(evolve(st, r.uid)); }
@@ -382,8 +388,9 @@ export function rivalArmy(s: RunState, node: RouteNode): RivalArmy {
   }
   a.fort.hp = Math.max(1, Math.round(a.fort.maxHp * s.fort.hp / s.fort.maxHp));
   // the rival's tactics: the starting kit plus one bonus card per win, like the player's rewards
-  const extras = ['t_volley', 't_war_horn', 't_fire_pots', 't_caltrops', 't_mend', 't_bell'];
-  shuffle(extras, rng);
+  // the commander's own picks first, then the rest in a seeded order
+  const own = rv.tactics ?? [];
+  const extras = [...own, ...shuffle((RUN.rivalTactics as string[]).filter(t => !own.includes(t)), rng)];
   for (let i = 0; i < Math.min(s.stop, extras.length) && a.tactics.length < RUN.maxTactics; i++) a.tactics.push(extras[i]);
   return a;
 }

@@ -84,8 +84,10 @@ function archPath(g: CanvasRenderingContext2D, x: number, y: number, w: number, 
 /** the painting a placeholder can borrow: a hybrid shows its two parents side by side until its own art arrives */
 const PARENT_ART: Record<string, string> = { sword: 'sword1', spear: 'spear1', rider: 'rider1', bow: 'bow1' };
 const EMBLEM: Record<string, string> = { sword: '⚔', spear: '↟', rider: '♞', bow: '➶', levy: '⚑', fort: '♜' };
+/** tactics added before their paintings: they borrow a close painting until Pon's arrives (art/PROMPTS-BATCH-04.md) */
+const BORROW: Record<string, string> = {}; // Batch 04 tactics painted 4 Dec 2026
 function drawArt(g: CanvasRenderingContext2D, id: string, x: number, y: number, w: number, h: number, focusY = 0.38): void {
-  const img = artImage(id);
+  const img = artImage(id) ?? (BORROW[id] ? artImage(BORROW[id]) : null);
   if (!img) {
     const c = CARDS[id];
     const fam = c?.family ?? '';

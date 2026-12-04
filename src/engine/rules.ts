@@ -257,6 +257,7 @@ export function newGame(opts: NewGameOptions): GameState {
     front: { owner: null, units: [] },
     players: [] as unknown as [Player, Player],
     aiLevel: opts.aiLevel || 'normal',
+    searchShare: opts.searchShare || 0,
     objective: opts.objective || { type: 'destroy' },
     scenarioId: opts.scenarioId || null,
     scenarioName: opts.scenarioName || null,
