@@ -85,7 +85,7 @@ function archPath(g: CanvasRenderingContext2D, x: number, y: number, w: number, 
 const PARENT_ART: Record<string, string> = { sword: 'sword1', spear: 'spear1', rider: 'rider1', bow: 'bow1' };
 const EMBLEM: Record<string, string> = { sword: '⚔', spear: '↟', rider: '♞', bow: '➶', levy: '⚑', fort: '♜' };
 /** tactics added before their paintings: they borrow a close painting until Pon's arrives (art/PROMPTS-BATCH-04.md) */
-const BORROW: Record<string, string> = { t_crossbow: 'h_pavise', t_rockfall: 'f_stone_wall', t_rally: 't_war_horn' };
+const BORROW: Record<string, string> = {}; // Batch 04 tactics painted 4 Dec 2026
 function drawArt(g: CanvasRenderingContext2D, id: string, x: number, y: number, w: number, h: number, focusY = 0.38): void {
   const img = artImage(id) ?? (BORROW[id] ? artImage(BORROW[id]) : null);
   if (!img) {

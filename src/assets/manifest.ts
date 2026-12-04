@@ -113,7 +113,7 @@ export function cardArt(id: string): Texture | null {
 /** a battlefield or title painting from public/assets/battlefields */
 const FIELDS = new Set(fields as string[]);
 /** stops added before their paintings borrow a close one (art/PROMPTS-BATCH-04.md); any other unpainted stop borrows First Ford */
-const BORROW_FIELD: Record<string, string> = { salt_barracks: 'rivet_yard', burnt_mill: 'river_toll' };
+const BORROW_FIELD: Record<string, string> = {}; // Batch 04 battlefields painted 4 Dec 2026
 export const battlefieldName = (name: string): string => (FIELDS.has(name) ? name : FIELDS.has(BORROW_FIELD[name]) ? BORROW_FIELD[name] : 'first_ford');
 export const battlefieldUrl = (name: string): string => `${BASE}assets/battlefields/${battlefieldName(name)}.webp`;
 /** the six interface paintings in public/assets/ui: crest, battle_start, victory, defeat, march_won (icon is for the app only) */
