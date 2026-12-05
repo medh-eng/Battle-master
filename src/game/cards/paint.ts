@@ -530,3 +530,75 @@ export function cardFaceUrl(id: string): string {
   if (!notReady(id)) urlCache.set(id, url);
   return url;
 }
+
+/** the big fort card, shown when a fort (Durg) is tapped (Pon, 5 Dec 2026: "if we click on a fort it should be
+    bigger and visible"). The whole painting, uncropped, at its own shape (square or portrait) and barely shaded,
+    in the empire's frame; the name, the faction and the walls sit below the painting instead of over it.
+    Painted on demand, not cached (the walls change). */
+export const FORT_W = 800;
+export function durgPortrait(artId: string, owner: 0 | 1, empire: EmpireId, name: string, faction: string, hp: number, maxHp: number, kind = 'DURG'): Texture {
+  const img = artImage(artId);
+  const aw = FORT_W - 80;
+  // the window follows the painting: square for a fort painting, up to 5:7 for a portrait
+  const ah = Math.round(aw * Math.max(1, Math.min(1.4, img ? img.height / img.width : 1)));
+  const W = FORT_W, H = ah + 290;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d')!;
+  const accent = owner === 0 ? '#d4a94f' : '#e0674a';
+
+  // frame
+  roundRect(g, 0, 0, W, H, 30);
+  material(g, empire, W, H);
+  g.lineWidth = 5; g.strokeStyle = 'rgba(20,10,4,0.9)'; g.stroke();
+  roundRect(g, 11, 11, W - 22, H - 22, 22);
+  g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,240,200,0.45)'; g.stroke();
+
+  // the painting: all of it, a light lamp-light edge only
+  const ax = 40, ay = 40;
+  g.save();
+  roundRect(g, ax, ay, aw, ah, 16); g.clip();
+  drawArt(g, artId, ax, ay, aw, ah, 0.5);
+  const vg = g.createRadialGradient(W / 2, ay + ah / 2, Math.min(aw, ah) * 0.42, W / 2, ay + ah / 2, Math.max(aw, ah) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,5,0,0.3)');
+  g.fillStyle = vg; g.fillRect(ax, ay, aw, ah);
+  g.restore();
+  roundRect(g, ax, ay, aw, ah, 16); g.lineWidth = 7; g.strokeStyle = 'rgba(20,10,4,0.95)'; g.stroke();
+  roundRect(g, ax - 5, ay - 5, aw + 10, ah + 10, 20); g.lineWidth = 3; g.strokeStyle = '#e7c46e'; g.stroke();
+
+  // name ribbon under the painting
+  const ry = ay + ah + 14;
+  const rib = g.createLinearGradient(0, ry, 0, ry + 84);
+  rib.addColorStop(0, '#2b1a0e'); rib.addColorStop(1, '#140b05');
+  g.beginPath();
+  g.moveTo(16, ry); g.lineTo(W - 16, ry); g.lineTo(W - 36, ry + 42); g.lineTo(W - 16, ry + 84);
+  g.lineTo(16, ry + 84); g.lineTo(36, ry + 42); g.closePath();
+  g.fillStyle = rib; g.fill();
+  g.lineWidth = 3; g.strokeStyle = accent; g.stroke();
+  g.fillStyle = '#f6e7c3'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let size = 50;
+  g.font = `700 ${size}px ${TITLE}`;
+  while (g.measureText(name).width > W - 110 && size > 26) { size -= 2; g.font = `700 ${size}px ${TITLE}`; }
+  g.fillText(name, W / 2, ry + 44);
+
+  // faction · DURG, then the walls, on a dark band so they read on any frame colour
+  roundRect(g, 30, ry + 90, W - 60, H - ry - 90 - 30, 14);
+  g.fillStyle = 'rgba(14,8,4,0.78)'; g.fill();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(231,196,110,0.5)'; g.stroke();
+  const sub = `${faction.toUpperCase()} · ${kind}`;
+  let ss = 24; g.font = `700 ${ss}px ${TITLE}`; g.letterSpacing = '5px';
+  while (g.measureText(sub).width > W - 120 && ss > 14) { ss -= 1; g.font = `700 ${ss}px ${TITLE}`; }
+  g.fillStyle = owner === 0 ? '#e7c46e' : '#ff8a6a'; g.fillText(sub, W / 2, ry + 116);
+  g.letterSpacing = '0px';
+  const by = ry + 150, bw = W - 360, bx = (W - bw) / 2;
+  const frac = Math.max(0, Math.min(1, hp / maxHp));
+  roundRect(g, bx, by, bw, 16, 8); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill();
+  if (frac > 0) { roundRect(g, bx, by, bw * frac, 16, 8); g.fillStyle = frac > 0.5 ? '#3fae6a' : frac > 0.25 ? '#d9a441' : '#d2452f'; g.fill(); }
+  g.font = `700 26px ${TITLE}`; g.fillStyle = '#f6e7c3';
+  g.textAlign = 'right'; g.fillText('WALLS', bx - 18, by + 9);
+  g.textAlign = 'left'; g.fillText(`${Math.max(0, hp)} / ${maxHp}`, bx + bw + 18, by + 9);
+
+  const t = Texture.from(cv);
+  if (notReady(artId)) healLater(artId, cv, t, () => durgPortrait(artId, owner, empire, name, faction, hp, maxHp, kind));
+  return t;
+}

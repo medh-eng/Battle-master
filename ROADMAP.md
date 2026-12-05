@@ -21,6 +21,7 @@
 - [x] Art batch 03: hybrids, structures, tactics, battlefields, commanders, fort (PR #5, wired in Nov 2026)
 - [x] Coached first battle (the Ford Drill, 29 Nov 2026)
 - [x] Evolution and fusion reveals at camp (29 Nov 2026)
+- [x] Tap a Fort to see its painting large (5 Dec 2026)
 
 ## Phase 3: Replay
 - [x] Daily March (29 Nov 2026)
