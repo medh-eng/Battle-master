@@ -1,5 +1,9 @@
 # Tasks
 
+## Fort view (5 Dec 2026)
+- [x] Tap either Fort in battle: a large fort card opens (`src/game/ui/fortView.ts`, `durgPortrait()` in cards/paint.ts) with the whole painting uncropped at its own shape (commander portraits and the wagon-fort are 5:7), the name, faction · FORT and the walls bar below. Tap anywhere to close. Skipped while choosing a target, so tap-to-attack is unchanged. Works in the Ford Drill too.
+- [x] Tap your own wall or rampart (a fort structure that cannot attack): its card opens large instead of a pointless selection.
+
 ## Done (27 Nov 2026)
 - [x] Yuddh engine and renderer ported; ChatGPT JS prototype and Unity plan retired (art masters kept)
 - [x] English KARDS terms everywhere (Fort, Supply, Front Line, Support Line, Guard, Swift, Smoke, Trap, Tactic)

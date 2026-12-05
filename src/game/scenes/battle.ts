@@ -23,6 +23,7 @@ import type { NetMsg } from '../net/link';
 import type { Scenario } from '../../campaign/scenario';
 import { foeLevel, setVeteranFoe, veteranFoe } from '../../campaign/difficulty';
 import { FONT_SERIF, FONT_STORY, INK, FONT_TITLE, FONT_BODY } from '../theme';
+import { fortOverlay } from '../ui/fortView';
 import { makePan, panBar } from '../ui/pan';
 import { view, type View } from '../view';
 import { audio, type Sfx, type Track } from '../audio';
@@ -180,6 +181,27 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
 
   const durg: [DurgView, DurgView] = [new DurgView(0, sc.durgArt[0]), new DurgView(1, sc.durgArt[1])];
   s.addChild(durg[0], durg[1]);
+  // tap a fort to see its painting large (Pon, 5 Dec 2026) — unless the tap is choosing a target
+  for (const i of [0, 1] as const) {
+    durg[i].cursor = 'pointer';
+    durg[i].on('pointertap', () => {
+      if (pick || drag || overlay || performance.now() - targetTapAt < 700) return;
+      if (longPressFired && performance.now() - longPressFired < 700) return;
+      showFort(i);
+    });
+  }
+  function showFort(i: 0 | 1): void {
+    const p = shown.players[i];
+    hoverIdx = -1; layoutHand(); clearCombatPreview();
+    audio.play('click');
+    const v = fortOverlay({
+      artId: duel ? sideAt(i).durg : sc.durgArt[i], owner: i, empire: p.empire,
+      name: p.hq.name, faction: p.faction, hp: p.hq.hp, maxHp: p.hq.maxHp, kind: 'FORT'
+    }, closeInspect);
+    s.addChild(v);
+    overlay = { kind: 'inspect', view: v };
+    syncPreview();
+  }
   /** duel: name the lanes and paint the Forts for whoever is at the bottom now */
   function duelFrame(): void {
     if (!duel) return;
@@ -1011,6 +1033,11 @@ export function battleScene(stage: Stage, exit: () => void, sc: Scenario, next?:
     arrow.clear(); clearCombatPreview();
     const p = toDesign(e);
     if (!d.moved) {
+      // a tap on your own wall or rampart (a fort structure that cannot attack) opens its card large instead of selecting it
+      if (d.kind === 'unit' && !pick) {
+        const u = findUnit(st, 0, d.uid)?.unit;
+        if (u && u.kw.includes('fort') && !(u.range === 'ranged' && u.atk > 0)) { inspect(d.view.cardId, unitExtra(d.view)); return; }
+      }
       // a tap: select, so the next tap picks the target
       const p2: Pick = d.kind === 'card' ? { kind: 'card', index: d.index } : { kind: 'unit', uid: d.uid };
       const same = pick && pick.kind === p2.kind && (p2.kind === 'card' ? (pick as { index: number }).index === p2.index : (pick as { uid: number }).uid === p2.uid);

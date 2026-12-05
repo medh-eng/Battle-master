@@ -36,6 +36,7 @@ Read `DESIGN.md` (what the game is), `TASKS.md` (what is next), `CLAUDE.md` (wor
 | AdMob, consent and Google Play Billing calls (no-ops in a browser) | `src/game/earn.ts` |
 | The Shop (No Ads, card backs, restore) | `src/game/scenes/shop.ts` |
 | Privacy policy (public page) | `public/privacy.html` → https://medh-eng.github.io/Battle-master/privacy.html |
+| The big fort card when a Fort is tapped | `src/game/ui/fortView.ts` (`fortOverlay`), face painted by `durgPortrait()` in `src/game/cards/paint.ts`; hooked in battle.ts `showFort` |
 | The Android app (Play Store APK/AAB) | `capacitor.config.ts`, `android/` (landscape, immersive, Back → `pressBack` in ui/button.ts), `resources/` (icon/splash masters), built by `.github/workflows/android.yml` |
 | Store listing: texts, icon, feature graphic, screenshots, Data safety answers, upload checklist | `store/` (`store/STORE.md`) |
 | The flow between screens | `src/main.ts` (`go()` switches on the run's `phase`) |
